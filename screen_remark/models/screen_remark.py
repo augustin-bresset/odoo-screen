@@ -147,6 +147,27 @@ class ScreenRemark(models.Model):
                     kept[key] = text[: CUT[key]]
         return kept
 
+    @api.model
+    def _with_label(self, kept):
+        """A field or column the page found no label for is named as Odoo names it, in the author's language."""
+        if kept.get("label") or kept.get("element") not in ("field", "column") or kept.get("dialog"):
+            return kept
+        label = self._field_string(kept.get("record_type"), kept.get("field"))
+        return {**kept, "label": label[: CUT["label"]]} if label else kept
+
+    @api.model
+    def _field_string(self, model, path):
+        if not model or not path or model not in self.env:
+            return None
+        names = path.split(".")
+        for name in names[:-1]:
+            field = self.env[model]._fields.get(name)
+            if field is None or not field.relational:
+                return None
+            model = field.comodel_name
+        described = self.env[model].sudo().fields_get([names[-1]], ["string"])
+        return described.get(names[-1], {}).get("string")
+
     @api.model_create_multi
     def create(self, vals_list):
         user = self.env.user
@@ -161,7 +182,7 @@ class ScreenRemark(models.Model):
         now = fields.Datetime.now()
         made = [
             {
-                **self._what_was_sent(vals),
+                **self._with_label(self._what_was_sent(vals)),
                 "author_id": user.id,
                 "time": now,
                 "roles": "\n".join(groups),

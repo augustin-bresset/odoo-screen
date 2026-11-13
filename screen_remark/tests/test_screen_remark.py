@@ -174,3 +174,11 @@ class TestScreenRemark(TransactionCase):
         self.assertIn(self.env.ref("screen_remark.group_remark_reader"), menu.groups_id)
         for view in ("list", "form", "kanban", "search"):
             self.env["screen.remark"].with_user(self.reader).get_views([(False, view)])
+
+    def test_a_field_without_a_label_is_named_as_odoo_names_it(self):
+        remark = self.make(self.worker, label=False, field="child_ids.email")
+        self.assertEqual(remark.label, "Email")
+        self.assertEqual(self.make(self.worker, label=False, field="name").label, "Name")
+        self.assertFalse(self.make(self.worker, label=False, field="nothing.here").label)
+        in_dialog = self.make(self.worker, label=False, field="name", dialog="Split the lot")
+        self.assertFalse(in_dialog.label)  # the fields of a dialog are not the screen's
