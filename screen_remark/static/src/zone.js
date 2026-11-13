@@ -64,7 +64,10 @@ function textOf(el) {
         return null;
     }
     const copy = el.cloneNode(true);
-    copy.querySelectorAll("sup, .o_field_tooltip, .fa, .oi").forEach((n) => n.remove());
+    // a label may wrap its control: its options and its value are not the label
+    copy.querySelectorAll("sup, .o_field_tooltip, .fa, .oi, select, option, input, textarea, button").forEach((n) =>
+        n.remove()
+    );
     return clean(copy.textContent);
 }
 
