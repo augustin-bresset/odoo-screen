@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+.venv/
+tools/e2e/out/
