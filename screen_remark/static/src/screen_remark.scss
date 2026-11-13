@@ -1,0 +1,183 @@
+// The colour of remarking: apart from Odoo's own, so that the mode is never mistaken for the page.
+$remark: #1f6f78;
+
+body.o_screen_remark_on {
+    cursor: crosshair;
+    * {
+        cursor: crosshair !important;
+    }
+    .o_screen_remark,
+    .o_screen_remark * {
+        cursor: auto !important;
+    }
+    .o_screen_remark button,
+    .o_screen_remark label,
+    .o_screen_remark input[type="checkbox"] {
+        cursor: pointer !important;
+    }
+}
+
+.o_screen_remark_layer {
+    position: relative;
+    z-index: 1090; // above dialogs and popovers (1050 to 1070)
+}
+
+.o_screen_remark_band {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1091;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px 6px 14px;
+    border-radius: 0 0 8px 8px;
+    background: $remark;
+    color: #fff;
+    font-size: 0.95rem;
+}
+
+.o_screen_remark_outline {
+    position: fixed;
+    pointer-events: none;
+    border: 2px solid $remark;
+    border-radius: 4px;
+    background: rgba($remark, 0.08);
+    z-index: 1090;
+}
+
+.o_screen_remark_tag {
+    position: absolute;
+    left: -2px;
+    bottom: 100%;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 420px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: $remark;
+    color: #fff;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    pointer-events: auto;
+    .o_screen_remark_tag_label {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .o_screen_remark_tag_kind {
+        opacity: 0.8;
+    }
+}
+
+.o_tag_inside .o_screen_remark_tag {
+    bottom: auto;
+    top: 2px;
+    left: 2px;
+    margin-bottom: 0;
+}
+
+.o_screen_remark_panel {
+    position: fixed;
+    z-index: 1092;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 8px;
+    border-top: 4px solid $remark;
+    background: var(--o-view-background-color, #fff);
+    &.o_sheet {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        border-radius: 12px 12px 0 0;
+    }
+    .o_screen_remark_sentence {
+        margin: 0;
+        font-weight: 600;
+    }
+    .o_screen_remark_note {
+        margin: -4px 0 0;
+        font-size: 0.85rem;
+        color: var(--bs-secondary-color);
+    }
+    .o_screen_remark_failed {
+        margin: 0;
+        color: var(--bs-danger);
+    }
+    .o_screen_remark_actions {
+        display: flex;
+        gap: 8px;
+    }
+}
+
+.o_screen_remark_sent {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1092;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: $remark;
+    color: #fff;
+}
+
+.o_screen_remark_float {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1089;
+}
+
+.o_screen_remark_systray {
+    // o_nav_entry gives the colours of the navbar's own entries, whatever the theme
+    .o_screen_remark_toggle,
+    .o_screen_remark_mine_toggle {
+        border: 0;
+        border-radius: 0;
+    }
+    .o_screen_remark_mine_toggle {
+        padding-left: 2px;
+        padding-right: 6px;
+    }
+    .o_screen_remark_toggle.active {
+        color: #fff;
+        background: $remark;
+    }
+    .o_screen_remark_count {
+        background: $remark;
+        color: #fff;
+    }
+}
+
+.o_screen_remark_mine_body {
+    width: 360px;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.o_screen_remark_mine_item {
+    padding: 8px 16px;
+    border-top: 1px solid var(--bs-border-color);
+    &.o_fresh {
+        background: rgba($remark, 0.08);
+    }
+    .o_screen_remark_answer {
+        padding-left: 8px;
+        border-left: 3px solid $remark;
+    }
+    .o_screen_remark_state {
+        white-space: nowrap;
+        font-size: 0.85rem;
+        color: var(--bs-secondary-color);
+        &[data-state="done"] {
+            color: $remark;
+            font-weight: 600;
+        }
+    }
+}

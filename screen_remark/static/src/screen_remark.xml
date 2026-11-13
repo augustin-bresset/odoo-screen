@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="screen_remark.Overlay">
+        <div class="o_screen_remark o_screen_remark_layer">
+            <t t-if="state.on">
+                <div class="o_screen_remark_band" role="status">
+                    <span>Point at what troubles you, then click it.</span>
+                    <button type="button" class="btn btn-sm btn-light" t-on-click="() => this.remarks.stop()">Stop</button>
+                </div>
+                <div class="o_screen_remark_outline" t-ref="outline" style="display: none">
+                    <div t-if="state.zone" class="o_screen_remark_tag">
+                        <span class="o_screen_remark_tag_label" t-if="state.zone.label" t-esc="state.zone.label"/>
+                        <span class="o_screen_remark_tag_kind" t-esc="words[state.zone.element]"/>
+                        <button t-if="state.armed" type="button" class="btn btn-sm btn-primary o_screen_remark_here"
+                                t-on-click="openFromTag">Remark here</button>
+                    </div>
+                </div>
+                <RemarkPanel t-if="state.panel" t-key="state.panel.place.label + (state.panel.place.field || '')"/>
+            </t>
+            <div t-if="state.justSent" class="o_screen_remark_sent" role="status">Sent. The answer will be in My remarks.</div>
+            <button t-if="local.floating and !state.on" type="button"
+                    class="btn btn-primary o_screen_remark_float" t-on-click="() => this.remarks.start()">
+                <i class="fa fa-crosshairs me-1" aria-hidden="true"/>Remark
+            </button>
+        </div>
+    </t>
+
+    <t t-name="screen_remark.Panel">
+        <div class="o_screen_remark o_screen_remark_panel shadow" t-att-class="{ o_sheet: position.sheet }"
+             t-att-style="style" role="dialog" aria-label="Remark">
+            <p class="o_screen_remark_sentence" t-esc="sentence"/>
+            <textarea t-ref="text" class="form-control" rows="4" t-att-maxlength="maxText"
+                      placeholder="Say it in your own words (optional)"
+                      t-att-value="local.text" t-on-input="onInput"/>
+            <p t-if="local.fromDraft" class="o_screen_remark_note">Typed earlier, not sent.</p>
+            <label class="o_screen_remark_blocking form-check">
+                <input type="checkbox" class="form-check-input" t-att-checked="local.blocking" t-on-change="onBlocking"/>
+                <span class="form-check-label">It stops me from working</span>
+            </label>
+            <p t-if="local.failed" class="o_screen_remark_failed" role="alert">Not sent. Try again.</p>
+            <div class="o_screen_remark_actions">
+                <button type="button" class="btn btn-primary o_screen_remark_send" t-att-disabled="local.sending" t-on-click="send">Send</button>
+                <button type="button" class="btn btn-secondary" t-on-click="cancel">Cancel</button>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="screen_remark.Systray">
+        <div class="o_screen_remark o_screen_remark_systray d-flex align-items-center">
+            <button type="button" class="o_nav_entry btn o_screen_remark_toggle" t-att-class="{ active: state.on }"
+                    t-att-aria-pressed="state.on ? 'true' : 'false'" title="Point at what troubles you on this screen"
+                    t-on-click="toggle">
+                <i class="fa fa-crosshairs" aria-hidden="true"/>
+                <span class="d-none d-md-inline ms-1">Remark</span>
+            </button>
+            <Dropdown position="'bottom-end'" menuClass="'o_screen_remark o_screen_remark_mine'" onOpened.bind="onOpened">
+                <button type="button" class="o_nav_entry btn o_screen_remark_mine_toggle" title="My remarks">
+                    <i class="fa fa-caret-down" aria-hidden="true"/>
+                    <span t-if="state.unread" class="badge rounded-pill o_screen_remark_count" t-esc="state.unread"/>
+                </button>
+                <t t-set-slot="content">
+                    <div class="o_screen_remark_mine_body">
+                        <h6 class="dropdown-header">My remarks</h6>
+                        <p t-if="local.mine and !local.mine.length" class="px-3 text-muted">You have made no remark yet.</p>
+                        <p t-if="!local.mine" class="px-3 text-muted">Loading…</p>
+                        <ul t-if="local.mine and local.mine.length" class="list-unstyled m-0">
+                            <li t-foreach="local.mine" t-as="r" t-key="r.id" class="o_screen_remark_mine_item" t-att-class="{ o_fresh: r.fresh }">
+                                <div class="d-flex justify-content-between gap-2">
+                                    <strong t-esc="r.sentence"/>
+                                    <span class="o_screen_remark_state" t-att-data-state="r.state" t-esc="words[r.state]"/>
+                                </div>
+                                <div class="text-muted small" t-esc="r.when"/>
+                                <p t-if="r.text" class="mb-1" t-esc="r.text"/>
+                                <p t-if="r.answer" class="o_screen_remark_answer mb-1" t-esc="r.answer"/>
+                                <button t-if="r.url" type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.go(r)">Go there</button>
+                            </li>
+                        </ul>
+                    </div>
+                </t>
+            </Dropdown>
+        </div>
+    </t>
+</templates>
