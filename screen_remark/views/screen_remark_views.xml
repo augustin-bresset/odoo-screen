@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_screen_remark_list" model="ir.ui.view">
+        <field name="name">screen.remark.list</field>
+        <field name="model">screen.remark</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false" decoration-muted="state == 'done'" decoration-bf="blocking and state != 'done'">
+                <field name="time"/>
+                <field name="place"/>
+                <field name="label"/>
+                <field name="text"/>
+                <field name="blocking" widget="boolean"/>
+                <field name="stops" sum="Stop their author" optional="hide"/>
+                <field name="author_id" widget="many2one_avatar_user"/>
+                <field name="kind"/>
+                <field name="state" widget="badge" decoration-info="state == 'received'" decoration-warning="state == 'seen'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_screen_remark_form" model="ir.ui.view">
+        <field name="name">screen.remark.form</field>
+        <field name="model">screen.remark</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false" delete="false">
+                <header>
+                    <button name="action_seen" type="object" string="Seen" class="btn-primary" invisible="state != 'received'"/>
+                    <button name="action_answer" type="object" string="Answer" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_answer" type="object" string="Answer again" invisible="state != 'done'"/>
+                    <button name="action_go" type="object" string="Go there" invisible="not url"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="label" placeholder="A screen"/></h1>
+                    </div>
+                    <group>
+                        <group string="Said">
+                            <field name="text" nolabel="1" colspan="2" placeholder="Nothing written: pointing is the remark."/>
+                            <field name="blocking"/>
+                            <field name="kind"/>
+                        </group>
+                        <group string="By">
+                            <field name="author_id" widget="many2one_avatar_user"/>
+                            <field name="time"/>
+                            <field name="roles"/>
+                        </group>
+                    </group>
+                    <group string="Where">
+                        <group>
+                            <field name="element"/>
+                            <field name="field"/>
+                            <field name="dialog" invisible="not dialog"/>
+                        </group>
+                        <group>
+                            <field name="record_type"/>
+                            <field name="view"/>
+                            <field name="record" invisible="not record"/>
+                            <field name="screen"/>
+                            <field name="menu"/>
+                        </group>
+                    </group>
+                    <group string="Answer" invisible="state == 'received'">
+                        <field name="answer" nolabel="1" colspan="2"/>
+                        <field name="seen_by"/>
+                        <field name="seen_at"/>
+                        <field name="done_by" invisible="state != 'done'"/>
+                        <field name="done_at" invisible="state != 'done'"/>
+                        <field name="answer_read" invisible="state != 'done'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_screen_remark_kanban" model="ir.ui.view">
+        <field name="name">screen.remark.kanban</field>
+        <field name="model">screen.remark</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" create="false" group_create="false" group_delete="false" group_edit="false" records_draggable="false">
+                <field name="blocking"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="label" class="fw-bold"/>
+                        <field name="place" class="text-muted small"/>
+                        <field name="text"/>
+                        <footer>
+                            <field name="author_id" widget="many2one_avatar_user"/>
+                            <span t-if="record.blocking.raw_value" class="badge text-bg-danger ms-auto">Stops them</span>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_screen_remark_search" model="ir.ui.view">
+        <field name="name">screen.remark.search</field>
+        <field name="model">screen.remark</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="place"/>
+                <field name="label"/>
+                <field name="text"/>
+                <field name="author_id"/>
+                <filter name="to_read" string="To read" domain="[('state', '=', 'received')]"/>
+                <filter name="read" string="Read" domain="[('state', '=', 'seen')]"/>
+                <filter name="done" string="Dealt with" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="stopping" string="Stop their author" domain="[('blocking', '=', True)]"/>
+                <separator/>
+                <filter name="kind_unclear" string="Unclear" domain="[('kind', '=', 'unclear')]"/>
+                <filter name="kind_missing" string="Missing" domain="[('kind', '=', 'missing')]"/>
+                <filter name="kind_wrong" string="Wrong" domain="[('kind', '=', 'wrong')]"/>
+                <filter name="kind_idea" string="Idea" domain="[('kind', '=', 'idea')]"/>
+                <filter name="kind_none" string="No kind yet" domain="[('kind', '=', False)]"/>
+                <separator/>
+                <filter name="mine_to_answer" string="Seen by me, to answer" domain="[('seen_by', '=', uid), ('state', '=', 'seen')]"/>
+                <group>
+                    <filter name="group_place" string="Place" context="{'group_by': 'place'}"/>
+                    <filter name="group_record_type" string="Kind of record" context="{'group_by': 'record_type'}"/>
+                    <filter name="group_kind" string="Kind" context="{'group_by': 'kind'}"/>
+                    <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_screen_remark_answer_form" model="ir.ui.view">
+        <field name="name">screen.remark.answer.form</field>
+        <field name="model">screen.remark.answer</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="remark_ids" invisible="1"/>
+                    <field name="kind" widget="radio" options="{'horizontal': true}"/>
+                    <field name="answer" placeholder="What is done, or why nothing is"/>
+                </group>
+                <footer>
+                    <button name="action_done" type="object" string="Send the answer" class="btn-primary"/>
+                    <button name="action_seen" type="object" string="Only seen"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_screen_remark" model="ir.actions.act_window">
+        <field name="name">Remarks</field>
+        <field name="res_model">screen.remark</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_group_place': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No remark yet</p>
+            <p>People point at what troubles them on a screen with the button Remark, at the top. Their remarks come here, grouped by the place they point at.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_screen_remark_root" name="Remarks" sequence="990"
+              web_icon="screen_remark,static/description/icon.png"
+              groups="group_remark_reader"/>
+    <menuitem id="menu_screen_remark" name="Remarks" parent="menu_screen_remark_root"
+              action="action_screen_remark" sequence="1"/>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_screen_remark_user,screen.remark user,model_screen_remark,base.group_user,1,0,1,0
+access_screen_remark_reader,screen.remark reader,model_screen_remark,group_remark_reader,1,0,0,0
+access_screen_remark_answer_reader,screen.remark.answer reader,model_screen_remark_answer,group_remark_reader,1,1,1,1

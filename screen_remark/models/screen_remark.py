@@ -1,0 +1,310 @@
+"""A remark: someone pointed at a place of a screen and said something about it.
+
+What the page sends is where it was pointed and what the author said;
+who, when and with which groups is set here, from the session. Nobody
+writes a remark through the ORM: the author creates it, and the role that
+reads remarks moves it on through `action_seen` and `action_done`, which
+stamp who and when.
+"""
+
+import re
+from datetime import timedelta
+
+from odoo import _, api, fields, models
+from odoo.exceptions import AccessError, UserError
+
+# What the page may send. Everything else is set here, or dropped.
+SENT = (
+    "blocking",
+    "text",
+    "screen",
+    "menu",
+    "record_type",
+    "record",
+    "view",
+    "element",
+    "field",
+    "label",
+    "dialog",
+    "url",
+)
+NAMES = ("screen", "menu", "record_type", "field")  # identifiers of Odoo, or paths of them
+NAME = re.compile(r"^[A-Za-z0-9_.,:-]{1,200}$")
+VIEWS = {
+    "form",
+    "list",
+    "kanban",
+    "calendar",
+    "pivot",
+    "graph",
+    "activity",
+    "map",
+    "gantt",
+    "cohort",
+    "hierarchy",
+    "client",
+}
+CUT = {"text": 2000, "label": 120, "dialog": 120, "url": 500}
+ELEMENTS = [
+    ("field", "Field"),
+    ("button", "Button"),
+    ("column", "Column"),
+    ("menu", "Menu"),
+    ("zone", "Zone"),
+    ("control", "Control"),
+    ("screen", "Screen"),
+]
+KINDS = [
+    ("unclear", "Unclear"),
+    ("missing", "Missing"),
+    ("wrong", "Wrong"),
+    ("idea", "Idea"),
+]
+STATES = [("received", "Received"), ("seen", "Seen"), ("done", "Done")]
+
+
+class ScreenRemark(models.Model):
+    _name = "screen.remark"
+    _description = "Remark on a screen"
+    _order = "time desc, id desc"
+    _rec_name = "label"
+
+    author_id = fields.Many2one("res.users", "Author", required=True, readonly=True, index=True, ondelete="restrict")
+    time = fields.Datetime("Sent", required=True, readonly=True, index=True)
+    roles = fields.Text("Groups of the author", readonly=True)
+    blocking = fields.Boolean("It stops them from working", readonly=True)
+    text = fields.Text("What they said", readonly=True)
+
+    screen = fields.Char("Screen", readonly=True)
+    menu = fields.Char("Menu", readonly=True)
+    record_type = fields.Char("Kind of record", readonly=True)
+    record = fields.Integer("Record", readonly=True)
+    view = fields.Char("View", readonly=True)
+    element = fields.Selection(ELEMENTS, "Pointed at", readonly=True)
+    field = fields.Char("Field, column or button", readonly=True)
+    label = fields.Char("Label", readonly=True)
+    dialog = fields.Char("Dialog", readonly=True)
+    url = fields.Char("Address", readonly=True)
+    place = fields.Char("Place", compute="_compute_place", store=True, index=True)
+    stops = fields.Integer("Stop their author", compute="_compute_stops", store=True, aggregator="sum")
+
+    state = fields.Selection(STATES, "State", required=True, default="received", readonly=True, index=True)
+    kind = fields.Selection(KINDS, "Kind", readonly=True)
+    seen_by = fields.Many2one("res.users", "Seen by", readonly=True, ondelete="set null")
+    seen_at = fields.Datetime("Seen on", readonly=True)
+    done_by = fields.Many2one("res.users", "Dealt with by", readonly=True, ondelete="set null")
+    done_at = fields.Datetime("Dealt with on", readonly=True)
+    answer = fields.Text("Answer", readonly=True)
+    answer_read = fields.Boolean("Answer read", readonly=True)
+
+    @api.depends("record_type", "view", "field", "screen", "label")
+    def _compute_place(self):
+        for remark in self:
+            parts = [remark.record_type or remark.screen, remark.view, remark.field or remark.label]
+            remark.place = " / ".join(p for p in parts if p)
+
+    @api.depends("blocking")
+    def _compute_stops(self):
+        for remark in self:
+            remark.stops = 1 if remark.blocking else 0
+
+    # --- Making a remark ------------------------------------------------------
+
+    @api.model
+    def _what_was_sent(self, vals):
+        """The members the page may send, checked and cut; a member that does not pass is dropped."""
+        kept = {}
+        for key in SENT:
+            value = vals.get(key)
+            if value in (None, False, ""):
+                continue
+            if key == "blocking":
+                kept[key] = bool(value)
+            elif key == "record":
+                if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+                    kept[key] = value
+            elif key == "view":
+                if value in VIEWS:
+                    kept[key] = value
+            elif key == "element":
+                if value in dict(ELEMENTS):
+                    kept[key] = value
+            elif key in NAMES:
+                if isinstance(value, str) and NAME.match(value):
+                    kept[key] = value
+            elif key == "url":
+                # an address inside Odoo only: "Go there" must never lead elsewhere
+                if (
+                    isinstance(value, str)
+                    and value.startswith("/")
+                    and not value.startswith("//")
+                    and "\\" not in value
+                ):
+                    kept[key] = value[: CUT[key]]
+            elif isinstance(value, str):
+                text = value.strip() if key == "text" else " ".join(value.split())
+                if text:
+                    kept[key] = text[: CUT[key]]
+        return kept
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        user = self.env.user
+        if user._is_public():
+            raise AccessError(_("Sign in to make a remark."))
+        limit = int(self.env["ir.config_parameter"].sudo().get_param("screen_remark.per_minute", 20))
+        since = fields.Datetime.now() - timedelta(minutes=1)
+        sent = self.sudo().search_count([("author_id", "=", user.id), ("time", ">=", since)])
+        if limit and sent + len(vals_list) > limit:
+            raise UserError(_("Too many remarks in a minute. Wait a little, then send it again."))
+        groups = sorted(xmlid for xmlid in user.groups_id.get_external_id().values() if xmlid)
+        now = fields.Datetime.now()
+        made = [
+            {
+                **self._what_was_sent(vals),
+                "author_id": user.id,
+                "time": now,
+                "roles": "\n".join(groups),
+                "state": "received",
+            }
+            for vals in vals_list
+        ]
+        return super().create(made)
+
+    # --- What happens to it ---------------------------------------------------
+
+    def _check_reader(self):
+        if not self.env.user.has_group("screen_remark.group_remark_reader"):
+            raise AccessError(_("Only those who answer remarks can do this."))
+
+    @api.model
+    def _kind(self, kind):
+        if kind in (None, False, ""):
+            return None
+        if kind not in dict(KINDS):
+            raise UserError(_("Unknown kind of remark: %s", kind))
+        return kind
+
+    def action_seen(self, kind=None):
+        """Mark as seen, by whoever answers; the kind may be given now."""
+        self._check_reader()
+        kind = self._kind(kind)
+        now, user = fields.Datetime.now(), self.env.user
+        for remark in self.sudo():
+            values = {"kind": kind} if kind else {}
+            if remark.state == "received":
+                values.update(state="seen", seen_by=user.id, seen_at=now)
+            if values:
+                remark.write(values)
+        return True
+
+    def action_done(self, answer=None, kind=None):
+        """Dealt with, with an answer the author will read; seen at the same time if it was not."""
+        self._check_reader()
+        kind = self._kind(kind)
+        answer = (answer or "").strip()[:2000] or False
+        now, user = fields.Datetime.now(), self.env.user
+        for remark in self.sudo():
+            values = {"state": "done", "done_by": user.id, "done_at": now, "answer": answer, "answer_read": False}
+            if kind:
+                values["kind"] = kind
+            if remark.state == "received":
+                values.update(seen_by=user.id, seen_at=now)
+            remark.write(values)
+        return True
+
+    def action_read(self):
+        """The author has read the answers of these remarks."""
+        if any(remark.author_id != self.env.user for remark in self.sudo()):
+            raise AccessError(_("Only the author of a remark marks its answer as read."))
+        self.sudo().filtered("answer").write({"answer_read": True})
+        return True
+
+    def action_answer(self):
+        """Open the answer, to give the kind and say what is done."""
+        self._check_reader()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "screen.remark.answer",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_remark_ids": self.ids, "default_kind": self[:1].kind},
+        }
+
+    def action_go(self):
+        """Open the screen the remark was made on."""
+        self.ensure_one()
+        if not self.url:
+            raise UserError(_("This remark does not say the address of its screen."))
+        return {"type": "ir.actions.act_url", "url": self.url, "target": "self"}
+
+    # --- What the page asks ---------------------------------------------------
+
+    @api.model
+    def mine(self, limit=50):
+        """The remarks of the person signed in, newest first, as "My remarks" shows them."""
+        found = self.search([("author_id", "=", self.env.user.id)], limit=limit)
+        return [
+            {
+                "id": r.id,
+                "time": fields.Datetime.to_string(r.time),
+                "element": r.element,
+                "label": r.label,
+                "record_type": r.record_type,
+                "model_name": self._model_name(r.record_type),
+                "dialog": r.dialog,
+                "screen": r.screen,
+                "record": r.record or False,
+                "url": r.url,
+                "text": r.text,
+                "blocking": r.blocking,
+                "state": r.state,
+                "answer": r.answer,
+                "answer_read": r.answer_read,
+            }
+            for r in found
+        ]
+
+    @api.model
+    def unread_count(self):
+        return self.search_count(
+            [("author_id", "=", self.env.user.id), ("answer", "!=", False), ("answer_read", "=", False)]
+        )
+
+    @api.model
+    def _model_name(self, model):
+        """The name of a model in the language of the person, as Odoo says it."""
+        if not model or model not in self.env:
+            return False
+        return self.env["ir.model"].sudo()._get(model).name
+
+    # --- Forgetting -----------------------------------------------------------
+
+    @api.model
+    def _purge_done(self):
+        days = int(self.env["ir.config_parameter"].sudo().get_param("screen_remark.keep_done_days", 365))
+        if days <= 0:
+            return 0
+        old = self.sudo().search(
+            [("state", "=", "done"), ("done_at", "<", fields.Datetime.now() - timedelta(days=days))]
+        )
+        count = len(old)
+        old.unlink()
+        return count
+
+
+class ScreenRemarkAnswer(models.TransientModel):
+    _name = "screen.remark.answer"
+    _description = "Answer to remarks"
+
+    remark_ids = fields.Many2many("screen.remark", string="Remarks")
+    kind = fields.Selection(KINDS, "Kind")
+    answer = fields.Text("Answer", help="The author reads it in My remarks.")
+
+    def action_seen(self):
+        self.remark_ids.action_seen(self.kind)
+        return {"type": "ir.actions.act_window_close"}
+
+    def action_done(self):
+        self.remark_ids.action_done(self.answer, self.kind)
+        return {"type": "ir.actions.act_window_close"}

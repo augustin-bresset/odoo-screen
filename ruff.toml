@@ -1,0 +1,15 @@
+line-length = 120
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "RUF"]
+# Odoo's conventions: a manifest is a bare dictionary, an import loads the file it names,
+# and the class attributes of a model are not constants.
+ignore = ["RUF012"]
+
+[lint.per-file-ignores]
+"**/__manifest__.py" = ["B018"]
+"**/__init__.py" = ["F401"]
+
+[lint.isort]
+known-third-party = ["odoo"]
