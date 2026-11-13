@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20250606\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 10:49+0000\n"
-"PO-Revision-Date: 2026-11-13 10:49+0000\n"
+"POT-Creation-Date: 2026-11-13 11:15+0000\n"
+"PO-Revision-Date: 2026-11-13 11:15+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -19,6 +19,30 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_panel.js:0
 msgid "%(label)s, on %(on)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "A button"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "A button, on %(on)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "A field"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "A field, on %(on)s"
 msgstr ""
 
 #. module: screen_remark
@@ -84,11 +108,6 @@ msgstr ""
 #. module: screen_remark
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__column
 msgid "Column"
-msgstr ""
-
-#. module: screen_remark
-#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__control
-msgid "Control"
 msgstr ""
 
 #. module: screen_remark
@@ -585,12 +604,6 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_overlay.js:0
 msgid "column"
-msgstr ""
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
-msgid "control"
 msgstr ""
 
 #. module: screen_remark

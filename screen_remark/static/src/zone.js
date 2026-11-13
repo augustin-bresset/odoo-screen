@@ -6,12 +6,18 @@
  * `data-menu-xmlid`) and the names a suite gives its own zones
  * (`data-remark`). A label is what the person reads next to the thing:
  * never a value shown in it.
+ *
+ * A field or a button the page gives no name is still said, by its label:
+ * then its `name` is null, which tells the keeper where a screen could be
+ * marked.
  */
 
 // The module's own elements: never pointed at.
 export const OWN = ".o_screen_remark";
 
 const SCREEN = ".o_dialog, .o_action, .o_action_manager";
+
+const BARE_BUTTON = "button, a[role=button], [role=button]";
 
 // In order: a zone the suite named wins over what Odoo names; a name wins over a bare control.
 const RULES = [
@@ -21,11 +27,16 @@ const RULES = [
     { element: "field", selector: ".o_field_widget[name]" },
     { element: "button", selector: "button[name]", within: ".o_view_controller, .o_dialog, .o_action" },
     { element: "menu", selector: "[data-menu-xmlid]" },
-    { element: "control", selector: "button, a[role=button], [role=button], input, select, textarea, [data-label]" },
+    { element: "bare", selector: `${BARE_BUTTON}, input, select, textarea, [data-label]` },
     { element: "screen", selector: SCREEN },
 ];
 
 const MAX_LABEL = 120;
+// What may be the label of a control drawn without one: label-like elements only, never a cell or a value.
+const LABEL_LIKE = "label, th, legend, dt, .o_form_label, [class*='label'], [class*='caption']";
+const MAX_LABEL_TEXT = 40; // a label is short; a longer text is a sentence or a value
+const LEFT_REACH = 160; // pixels, from the label's right edge to the control
+const ABOVE_REACH = 40; // pixels, from the label's bottom edge to the control
 
 function clean(text) {
     const said = (text || "").replace(/\s+/g, " ").trim();
@@ -90,19 +101,61 @@ function buttonLabel(el) {
     return textOf(el) || clean(el.getAttribute("title") || el.getAttribute("aria-label") || el.dataset.tooltip);
 }
 
+/**
+ * The label a person reads next to a control the page did not tie it to
+ * (a screen drawn in absolute positions): the nearest label-like text on
+ * its left on the same line, or just above it.
+ */
+export function nearbyLabel(el) {
+    const box = el.getBoundingClientRect();
+    const scope = el.closest(".o_dialog, .o_action, .o_action_manager") || document.body;
+    let best = null;
+    let nearest = Infinity;
+    for (const candidate of scope.querySelectorAll(LABEL_LIKE)) {
+        if (candidate.contains(el) || el.contains(candidate) || candidate.closest(OWN)) {
+            continue;
+        }
+        if (candidate.querySelector("input, select, textarea, button")) {
+            continue;
+        }
+        const r = candidate.getBoundingClientRect();
+        if (!r.width || !r.height) {
+            continue;
+        }
+        let distance = Infinity;
+        const sameLine = Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top) > Math.min(r.height, box.height) / 2;
+        if (sameLine && r.right <= box.left + 4 && box.left - r.right <= LEFT_REACH) {
+            distance = box.left - r.right;
+        }
+        const aligned = Math.min(r.right, box.right) - Math.max(r.left, box.left) > 0 || Math.abs(r.left - box.left) < 24;
+        if (aligned && r.bottom <= box.top + 4 && box.top - r.bottom <= ABOVE_REACH) {
+            distance = Math.min(distance, box.top - r.bottom);
+        }
+        if (distance < nearest) {
+            const text = textOf(candidate);
+            if (text && text.length <= MAX_LABEL_TEXT) {
+                best = text;
+                nearest = distance;
+            }
+        }
+    }
+    return best;
+}
+
 function controlLabel(el) {
     if (el.dataset.label) {
         return clean(el.dataset.label);
     }
     if (["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName)) {
-        return (
+        const found =
             clean(el.getAttribute("aria-label")) ||
             labelFor(el.id) ||
             textOf(el.closest("label")) ||
-            clean(el.getAttribute("placeholder"))
-        );
+            nearbyLabel(el) ||
+            clean(el.getAttribute("placeholder"));
+        return found;
     }
-    return buttonLabel(el);
+    return buttonLabel(el) || nearbyLabel(el);
 }
 
 function zoneLabel(el) {
@@ -126,8 +179,9 @@ function said(rule, el) {
             return { name: el.getAttribute("name"), label: buttonLabel(el) };
         case "menu":
             return { name: el.dataset.menuXmlid, label: textOf(el) };
-        case "control":
-            return { name: null, label: controlLabel(el) };
+        case "bare":
+            // found by its label only: a button or a field, without a name
+            return { element: el.matches(BARE_BUTTON) ? "button" : "field", name: null, label: controlLabel(el) };
         default:
             return { name: null, label: null };
     }

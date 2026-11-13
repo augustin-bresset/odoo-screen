@@ -51,8 +51,10 @@ To read them outside Odoo, bone's `odoo/remarks.sql` exports them.
 On the standard views of Odoo (forms, lists, kanbans, dialogs) nothing has
 to be written: the page names every field, column and button. A screen a
 module draws with its own template (a client action) names nothing: there
-a remark finds the controls by their label ("the button Weigh"), and says
-which screen.
+a remark finds the fields and buttons by their label ("the button Weigh",
+"the field Supplier"), even when the label is only drawn beside the field
+or above it, and says which screen. A remark on such a screen has no
+technical name: listing them shows where a screen could be marked.
 
 To be precise there, name the zones people work in:
 

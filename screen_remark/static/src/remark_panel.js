@@ -32,6 +32,13 @@ export function panelPosition(rect, width = window.innerWidth, height = window.i
 export function sentenceOf(place, screenName) {
     const label = place.label || place.field || "";
     const on = place.dialog || screenName || "";
+    if (!label && (place.element === "field" || place.element === "button")) {
+        // a control drawn with no label anywhere: said by what it is, and where
+        if (place.element === "button") {
+            return on ? _t("A button, on %(on)s", { on }) : _t("A button");
+        }
+        return on ? _t("A field, on %(on)s", { on }) : _t("A field");
+    }
     switch (place.element) {
         case "field":
             return on ? _t("The field %(label)s, on %(on)s", { label, on }) : _t("The field %(label)s", { label });
@@ -42,7 +49,6 @@ export function sentenceOf(place, screenName) {
         case "menu":
             return _t("The menu %(label)s", { label });
         case "zone":
-        case "control":
             return on ? _t("%(label)s, on %(on)s", { label, on }) : label;
         default:
             return _t("This screen: %(on)s", { on: on || label });

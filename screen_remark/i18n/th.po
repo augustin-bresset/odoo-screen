@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20250606\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 10:49+0000\n"
-"PO-Revision-Date: 2026-11-13 10:49+0000\n"
+"POT-Creation-Date: 2026-11-13 11:15+0000\n"
+"PO-Revision-Date: 2026-11-13 11:15+0000\n"
 "Last-Translator: \n"
 "Language-Team: Thai\n"
 "MIME-Version: 1.0\n"
@@ -22,6 +22,30 @@ msgstr ""
 #: code:addons/screen_remark/static/src/remark_panel.js:0
 msgid "%(label)s, on %(on)s"
 msgstr "%(label)s ใน %(on)s"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "A button"
+msgstr "ปุ่มหนึ่ง"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "A button, on %(on)s"
+msgstr "ปุ่มหนึ่ง ใน %(on)s"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "A field"
+msgstr "ช่องหนึ่ง"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "A field, on %(on)s"
+msgstr "ช่องหนึ่ง ใน %(on)s"
 
 #. module: screen_remark
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
@@ -87,11 +111,6 @@ msgstr "ยกเลิก"
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__column
 msgid "Column"
 msgstr "คอลัมน์"
-
-#. module: screen_remark
-#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__control
-msgid "Control"
-msgstr "ตัวควบคุม"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__create_uid
@@ -588,12 +607,6 @@ msgstr "ปุ่ม"
 #: code:addons/screen_remark/static/src/remark_overlay.js:0
 msgid "column"
 msgstr "คอลัมน์"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
-msgid "control"
-msgstr "ตัวควบคุม"
 
 #. module: screen_remark
 #. odoo-javascript

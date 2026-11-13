@@ -21,7 +21,6 @@ export const ELEMENT_WORDS = {
     column: _t("column"),
     menu: _t("menu"),
     zone: _t("zone"),
-    control: _t("control"),
     screen: _t("screen"),
 };
 

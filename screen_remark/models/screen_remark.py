@@ -51,7 +51,6 @@ ELEMENTS = [
     ("column", "Column"),
     ("menu", "Menu"),
     ("zone", "Zone"),
-    ("control", "Control"),
     ("screen", "Screen"),
 ]
 KINDS = [
