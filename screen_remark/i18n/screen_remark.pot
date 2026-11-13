@@ -1,0 +1,618 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* screen_remark
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20250606\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-13 10:49+0000\n"
+"PO-Revision-Date: 2026-11-13 10:49+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "%(label)s, on %(on)s"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
+msgid "A screen"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__url
+msgid "Address"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__answer
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__answer
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
+msgid "Answer"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
+msgid "Answer again"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__answer_read
+msgid "Answer read"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model,name:screen_remark.model_screen_remark_answer
+msgid "Answer to remarks"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_systray.js:0
+msgid "Answered"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__author_id
+msgid "Author"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__button
+msgid "Button"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
+msgid "By"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_answer_form
+msgid "Cancel"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__column
+msgid "Column"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__control
+msgid "Control"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__create_uid
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__create_date
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Dealt with"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__done_by
+msgid "Dealt with by"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__done_at
+msgid "Dealt with on"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__dialog
+msgid "Dialog"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__display_name
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__state__done
+msgid "Done"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__field
+msgid "Field"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__field
+msgid "Field, column or button"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
+msgid "Go there"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__roles
+msgid "Groups of the author"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__id
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__id
+msgid "ID"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__kind__idea
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark_answer__kind__idea
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Idea"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "It stops me from working"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__blocking
+msgid "It stops them from working"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__kind
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__kind
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Kind"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__record_type
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Kind of record"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__label
+msgid "Label"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__write_uid
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__write_date
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Loading…"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__menu
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__menu
+msgid "Menu"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__kind__missing
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark_answer__kind__missing
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Missing"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "My remarks"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "No kind yet"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.actions.act_window,help:screen_remark.action_screen_remark
+msgid "No remark yet"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Not sent. Try again."
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
+msgid "Nothing written: pointing is the remark."
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_answer_form
+msgid "Only seen"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-python
+#: code:addons/screen_remark/models/screen_remark.py:0
+msgid "Only the author of a remark marks its answer as read."
+msgstr ""
+
+#. module: screen_remark
+#. odoo-python
+#: code:addons/screen_remark/models/screen_remark.py:0
+msgid "Only those who answer remarks can do this."
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.actions.act_window,help:screen_remark.action_screen_remark
+msgid ""
+"People point at what troubles them on a screen with the button Remark, at "
+"the top. Their remarks come here, grouped by the place they point at."
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__place
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Place"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Point at what troubles you on this screen"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Point at what troubles you, then click it."
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__element
+msgid "Pointed at"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_systray.js:0
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Read"
+msgstr ""
+
+#. module: screen_remark
+#: model:res.groups,name:screen_remark.group_remark_reader
+msgid "Read and answer remarks"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_systray.js:0
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__state__received
+msgid "Received"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__record
+msgid "Record"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Remark"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Remark here"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model,name:screen_remark.model_screen_remark
+msgid "Remark on a screen"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.actions.act_window,name:screen_remark.action_screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__remark_ids
+#: model:ir.module.category,name:screen_remark.module_category_screen_remark
+#: model:ir.ui.menu,name:screen_remark.menu_screen_remark
+#: model:ir.ui.menu,name:screen_remark.menu_screen_remark_root
+msgid "Remarks"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.actions.server,name:screen_remark.cron_purge_done_ir_actions_server
+msgid "Remarks: forget those dealt with long ago"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
+msgid "Said"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Say it in your own words (optional)"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__screen
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__screen
+msgid "Screen"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__state__seen
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
+msgid "Seen"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__seen_by
+msgid "Seen by"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Seen by me, to answer"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__seen_at
+msgid "Seen on"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Send"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_answer_form
+msgid "Send the answer"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__time
+msgid "Sent"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Sent. The answer will be in My remarks."
+msgstr ""
+
+#. module: screen_remark
+#. odoo-python
+#: code:addons/screen_remark/models/screen_remark.py:0
+msgid "Sign in to make a remark."
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__state
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "State"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Stop"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__stops
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_list
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Stop their author"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_kanban
+msgid "Stops them"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,help:screen_remark.field_screen_remark_answer__answer
+msgid "The author reads it in My remarks."
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "The button %(label)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "The button %(label)s, on %(on)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "The column %(label)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "The column %(label)s, on %(on)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "The field %(label)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "The field %(label)s, on %(on)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "The menu %(label)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-python
+#: code:addons/screen_remark/models/screen_remark.py:0
+msgid "This remark does not say the address of its screen."
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "This screen: %(on)s"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "To read"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-python
+#: code:addons/screen_remark/models/screen_remark.py:0
+msgid "Too many remarks in a minute. Wait a little, then send it again."
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Typed earlier, not sent."
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__kind__unclear
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark_answer__kind__unclear
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Unclear"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-python
+#: code:addons/screen_remark/models/screen_remark.py:0
+msgid "Unknown kind of remark: %s"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__view
+msgid "View"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_answer_form
+msgid "What is done, or why nothing is"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__text
+msgid "What they said"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
+msgid "Where"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__kind__wrong
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark_answer__kind__wrong
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Wrong"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "You have made no remark yet."
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__zone
+msgid "Zone"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_overlay.js:0
+msgid "button"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_overlay.js:0
+msgid "column"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_overlay.js:0
+msgid "control"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_overlay.js:0
+msgid "field"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_overlay.js:0
+msgid "menu"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_overlay.js:0
+msgid "screen"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_overlay.js:0
+msgid "zone"
+msgstr ""
