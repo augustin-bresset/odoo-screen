@@ -1,0 +1,75 @@
+# Screen remarks
+
+People point at what troubles them on a screen of Odoo and say it; a role
+reads the remarks and answers them.
+
+## For the people who use Odoo
+
+- **Remark**, in the bar at the top, turns the mode on. Point at what
+  troubles you (a field, a button, a column, a menu, or the screen itself)
+  and click it. Nothing on the screen reacts while the mode is on: a click
+  on "Confirm" points at it and never confirms. `Escape` or **Stop** ends
+  it.
+- Say it in your own words if you wish (nothing is required: pointing is
+  already a remark), tick **It stops me from working** if it does, and
+  **Send**.
+- The small arrow next to **Remark** opens **My remarks**: what you sent,
+  whether it was read, and the answer. A count says when answers wait.
+- While a dialog covers the page, or on a screen shown full, the button
+  floats at the bottom right.
+- By touch: a first tap shows what would be pointed at; tap **Remark
+  here** to say something about it.
+
+## For those who answer
+
+Give the group **Read and answer remarks** (category *Remarks*) to the
+people who read and answer; nobody has it by default. They get the menu
+**Remarks**: the remarks grouped by the place they point at, a board by
+state, and on each remark **Seen**, **Answer** (the answer, and the kind
+of the remark: unclear, missing, wrong, idea) and **Go there**.
+
+Nobody can change or delete what someone said. A remark is signed: its
+author must find the answer.
+
+## What a remark keeps
+
+Where it was pointed, by the names Odoo gives (the action, the model, the
+record of a form, the view, the field or button, its label, the dialog),
+the author's words, whether it stops them, the author's groups, and when.
+Never a value shown on the screen. The server sets the author, the instant
+and the groups; it drops what does not pass its checks (an address must
+stay inside Odoo) and refuses more than 20 remarks a minute from one
+person (`screen_remark.per_minute`).
+
+Remarks dealt with are deleted after 365 days
+(`screen_remark.keep_done_days`, 0 keeps them).
+
+To read them outside Odoo, bone's `odoo/remarks.sql` exports them.
+
+## Screens a suite draws itself
+
+On the standard views of Odoo (forms, lists, kanbans, dialogs) nothing has
+to be written: the page names every field, column and button. A screen a
+module draws with its own template (a client action) names nothing: there
+a remark finds the controls by their label ("the button Weigh"), and says
+which screen.
+
+To be precise there, name the zones people work in:
+
+```xml
+<div class="o_queue" data-remark="workshop.queue" data-remark-label="Queue of lots">
+    ...
+</div>
+```
+
+- `data-remark`: a stable name in English that says what the zone is for,
+  not where it is drawn (`workshop.queue`, not `left_panel`).
+- `data-remark-label`: what the person reads, when the zone's first heading
+  does not say it. It may be translated; the name never is.
+- A named zone wins over what is inside it. Start with the zones people
+  work in all day; a screen left unmarked still receives remarks.
+
+## Languages
+
+English, French and Thai. The Thai is a draft until a Thai speaker reads
+it (`i18n/th.po` says so at its top).
