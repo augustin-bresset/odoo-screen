@@ -101,10 +101,18 @@ function buttonLabel(el) {
     return textOf(el) || clean(el.getAttribute("title") || el.getAttribute("aria-label") || el.dataset.tooltip);
 }
 
+/** Where the text of an element is drawn: a label box may be wider than its words (right-aligned labels). */
+function textBox(el) {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const r = range.getBoundingClientRect();
+    return r.width && r.height ? r : el.getBoundingClientRect();
+}
+
 /**
  * The label a person reads next to a control the page did not tie it to
  * (a screen drawn in absolute positions): the nearest label-like text on
- * its left on the same line, or just above it.
+ * its left on the same line, else the one just above it.
  */
 export function nearbyLabel(el) {
     const box = el.getBoundingClientRect();
@@ -118,8 +126,8 @@ export function nearbyLabel(el) {
         if (candidate.querySelector("input, select, textarea, button")) {
             continue;
         }
-        const r = candidate.getBoundingClientRect();
-        if (!r.width || !r.height) {
+        const r = textBox(candidate);
+        if (!r || !r.width || !r.height) {
             continue;
         }
         let distance = Infinity;
@@ -129,7 +137,8 @@ export function nearbyLabel(el) {
         }
         const aligned = Math.min(r.right, box.right) - Math.max(r.left, box.left) > 0 || Math.abs(r.left - box.left) < 24;
         if (aligned && r.bottom <= box.top + 4 && box.top - r.bottom <= ABOVE_REACH) {
-            distance = Math.min(distance, box.top - r.bottom);
+            // a label above serves only when none stands on the left, on the same line
+            distance = Math.min(distance, LEFT_REACH + box.top - r.bottom);
         }
         if (distance < nearest) {
             const text = textOf(candidate);
