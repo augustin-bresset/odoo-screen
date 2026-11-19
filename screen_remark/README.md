@@ -73,5 +73,8 @@ To be precise there, name the zones people work in:
 
 ## Languages
 
-English, French and Thai. The Thai is a draft until a Thai speaker reads
-it (`i18n/th.po` says so at its top).
+English, French and Thai: the module's own translations (`i18n/*.po`), as
+every Odoo module carries them, so that a person reads the module in the
+language Odoo shows them. bone itself speaks English: these files are the
+module's, not bone's. The Thai is a draft until a Thai speaker reads it
+(`i18n/th.po` says so at its top).
