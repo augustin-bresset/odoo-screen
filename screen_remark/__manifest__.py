@@ -15,6 +15,7 @@ screen. The module changes nothing of Odoo: turned off, it is not there.
     "version": "20.0.1.0.0",
     "category": "Productivity",
     "license": "LGPL-3",
+    "author": "augustin-bresset",
     "depends": ["web"],
     "data": [
         "security/screen_remark_security.xml",
