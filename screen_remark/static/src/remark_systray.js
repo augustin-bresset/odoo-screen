@@ -3,12 +3,17 @@
  * with the count of answers not read yet.
  */
 
-import { Component, useState } from "@odoo/owl";
-import { Dropdown } from "@web/core/dropdown/dropdown";
 import { _t } from "@web/core/l10n/translation";
-import { deserializeDateTime, formatDateTime } from "@web/core/l10n/dates";
-import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import {
+    Component,
+    deserializeDateTime,
+    Dropdown,
+    formatDateTime,
+    registry,
+    useOwnState,
+    useService,
+    useSharedState,
+} from "./odoo";
 import { sentenceOf } from "./remark_panel";
 
 export const STATE_WORDS = {
@@ -20,12 +25,11 @@ export const STATE_WORDS = {
 export class RemarkSystray extends Component {
     static template = "screen_remark.Systray";
     static components = { Dropdown };
-    static props = {};
 
     setup() {
         this.remarks = useService("screen_remark");
-        this.state = useState(this.remarks.state);
-        this.local = useState({ mine: null });
+        this.state = useSharedState(this.remarks.state);
+        this.local = useOwnState({ mine: null });
         this.words = STATE_WORDS;
     }
 

@@ -4,9 +4,7 @@
  * and how many answers wait. Sending and reading go through here.
  */
 
-import { reactive } from "@odoo/owl";
-import { browser } from "@web/core/browser/browser";
-import { registry } from "@web/core/registry";
+import { browser, registry, SCREEN_SHOWN, sharedState, shownNow } from "./odoo";
 import { placeOf } from "./place";
 
 const ASK_EVERY = 10 * 60 * 1000; // how often the count of answers is asked again
@@ -14,7 +12,7 @@ const ASK_EVERY = 10 * 60 * 1000; // how often the count of answers is asked aga
 export const screenRemarkService = {
     dependencies: ["orm", "action", "menu"],
     start(env, { orm, action, menu }) {
-        const state = reactive({
+        const state = sharedState({
             on: false,
             zone: null, // what is pointed at: {el, element, name, label}
             armed: false, // by touch: the zone is chosen, the panel not open yet
@@ -53,7 +51,7 @@ export const screenRemarkService = {
                 }
                 state.zone = zone;
                 state.armed = false;
-                state.panel = placeOf({ action, menu }, zone);
+                state.panel = placeOf(shownNow({ action, menu }), zone);
             },
             close() {
                 state.panel = null;
@@ -85,7 +83,7 @@ export const screenRemarkService = {
         remarks.count();
         browser.setInterval(() => remarks.count(), ASK_EVERY);
         // A change of screen ends the mode: what was pointed at is gone.
-        env.bus.addEventListener("ACTION_MANAGER:UI-UPDATED", () => {
+        env.bus.addEventListener(SCREEN_SHOWN, () => {
             if (state.on && !state.panel) {
                 remarks.stop();
             }

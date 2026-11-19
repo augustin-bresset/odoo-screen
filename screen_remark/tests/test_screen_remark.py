@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from odoo import fields
+from odoo.addons.screen_remark.odoo_api import set_param_int
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import TransactionCase, new_test_user, tagged
 
@@ -76,7 +77,7 @@ class TestScreenRemark(TransactionCase):
         self.assertFalse(remark.blocking)
 
     def test_a_minute_holds_so_many_remarks(self):
-        self.env["ir.config_parameter"].sudo().set_param("screen_remark.per_minute", 3)
+        set_param_int(self.env, "screen_remark.per_minute", 3)
         for _ in range(3):
             self.make(self.worker)
         with self.assertRaises(UserError):
@@ -163,7 +164,7 @@ class TestScreenRemark(TransactionCase):
         self.assertEqual(self.Remark._purge_done(), 1)
         self.assertFalse(old.exists())
         self.assertTrue(recent.exists() and waiting.exists())
-        self.env["ir.config_parameter"].sudo().set_param("screen_remark.keep_done_days", 0)
+        set_param_int(self.env, "screen_remark.keep_done_days", 0)
         recent.sudo().write({"done_at": fields.Datetime.now() - timedelta(days=4000)})
         self.assertEqual(self.Remark._purge_done(), 0)
 
@@ -171,7 +172,9 @@ class TestScreenRemark(TransactionCase):
         action = self.env.ref("screen_remark.action_screen_remark")
         self.assertEqual(action.res_model, "screen.remark")
         menu = self.env.ref("screen_remark.menu_screen_remark_root")
-        self.assertIn(self.env.ref("screen_remark.group_remark_reader"), menu.groups_id)
+        Menus = self.env["ir.ui.menu"]
+        self.assertIn(menu.id, Menus.with_user(self.reader).load_menus(debug=False))
+        self.assertNotIn(menu.id, Menus.with_user(self.worker).load_menus(debug=False))
         for view in ("list", "form", "kanban", "search"):
             self.env["screen.remark"].with_user(self.reader).get_views([(False, view)])
 

@@ -4,10 +4,8 @@
  * choose from: the author does not sort their remark, whoever reads it does.
  */
 
-import { Component, onMounted, useRef, useState } from "@odoo/owl";
-import { browser } from "@web/core/browser/browser";
 import { _t } from "@web/core/l10n/translation";
-import { useService } from "@web/core/utils/hooks";
+import { browser, Component, onMounted, useElement, useOwnState, useService, useSharedState } from "./odoo";
 
 const WIDTH = 340;
 const MAX_TEXT = 2000;
@@ -61,28 +59,27 @@ function draftKey(place) {
 
 export class RemarkPanel extends Component {
     static template = "screen_remark.Panel";
-    static props = {};
 
     setup() {
         this.remarks = useService("screen_remark");
-        this.state = useState(this.remarks.state);
+        this.state = useSharedState(this.remarks.state);
         const { place, screenName } = this.state.panel;
         this.place = place;
         this.sentence = sentenceOf(place, screenName);
         this.key = draftKey(place);
         const draft = this.readDraft();
-        this.local = useState({
+        this.local = useOwnState({
             text: draft?.text || "",
             blocking: !!draft?.blocking,
             fromDraft: !!draft,
             sending: false,
             failed: false,
         });
-        this.textarea = useRef("text");
+        this.textarea = useElement("textarea");
         this.maxText = MAX_TEXT;
         const rect = this.state.zone?.el?.getBoundingClientRect?.() || { top: 80, left: 80, right: 80, bottom: 80 };
         this.position = panelPosition(rect);
-        onMounted(() => this.textarea.el?.focus());
+        onMounted(() => this.textarea()?.focus());
     }
 
     get style() {

@@ -13,6 +13,8 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+from ..odoo_api import group_xmlids, model_name, param_int, signed_in
+
 # What the page may send. Everything else is set here, or dropped.
 SENT = (
     "blocking",
@@ -170,14 +172,14 @@ class ScreenRemark(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         user = self.env.user
-        if user._is_public():
+        if not signed_in(user):
             raise AccessError(_("Sign in to make a remark."))
-        limit = int(self.env["ir.config_parameter"].sudo().get_param("screen_remark.per_minute", 20))
+        limit = param_int(self.env, "screen_remark.per_minute", 20)
         since = fields.Datetime.now() - timedelta(minutes=1)
         sent = self.sudo().search_count([("author_id", "=", user.id), ("time", ">=", since)])
         if limit and sent + len(vals_list) > limit:
             raise UserError(_("Too many remarks in a minute. Wait a little, then send it again."))
-        groups = sorted(xmlid for xmlid in user.groups_id.get_external_id().values() if xmlid)
+        groups = group_xmlids(user)
         now = fields.Datetime.now()
         made = [
             {
@@ -271,7 +273,7 @@ class ScreenRemark(models.Model):
                 "element": r.element,
                 "label": r.label,
                 "record_type": r.record_type,
-                "model_name": self._model_name(r.record_type),
+                "model_name": model_name(self.env, r.record_type) or False,
                 "dialog": r.dialog,
                 "screen": r.screen,
                 "record": r.record or False,
@@ -291,18 +293,11 @@ class ScreenRemark(models.Model):
             [("author_id", "=", self.env.user.id), ("answer", "!=", False), ("answer_read", "=", False)]
         )
 
-    @api.model
-    def _model_name(self, model):
-        """The name of a model in the language of the person, as Odoo says it."""
-        if not model or model not in self.env:
-            return False
-        return self.env["ir.model"].sudo()._get(model).name
-
     # --- Forgetting -----------------------------------------------------------
 
     @api.model
     def _purge_done(self):
-        days = int(self.env["ir.config_parameter"].sudo().get_param("screen_remark.keep_done_days", 365))
+        days = param_int(self.env, "screen_remark.keep_done_days", 365)
         if days <= 0:
             return 0
         old = self.sudo().search(

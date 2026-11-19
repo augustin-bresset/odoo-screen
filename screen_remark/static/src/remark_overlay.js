@@ -5,10 +5,17 @@
  * Odoo: a click on "Confirm" points at it and never confirms.
  */
 
-import { Component, onWillUnmount, useEffect, useRef, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import {
+    Component,
+    onWillUnmount,
+    registry,
+    useEffectOn,
+    useElement,
+    useOwnState,
+    useService,
+    useSharedState,
+} from "./odoo";
 import { RemarkPanel } from "./remark_panel";
 import { OWN, zoneAt } from "./zone";
 
@@ -27,19 +34,18 @@ export const ELEMENT_WORDS = {
 export class RemarkOverlay extends Component {
     static template = "screen_remark.Overlay";
     static components = { RemarkPanel };
-    static props = {};
 
     setup() {
         this.remarks = useService("screen_remark");
-        this.state = useState(this.remarks.state);
-        this.local = useState({ floating: false });
-        this.outline = useRef("outline");
+        this.state = useSharedState(this.remarks.state);
+        this.local = useOwnState({ floating: false });
+        this.outline = useElement("outline");
         this.words = ELEMENT_WORDS;
         this.pointerType = "mouse";
         this.frame = 0;
         this.lastMove = null;
 
-        useEffect(
+        useEffectOn(
             (on) => {
                 document.body.classList.toggle("o_screen_remark_on", on);
                 if (!on) {
@@ -141,7 +147,7 @@ export class RemarkOverlay extends Component {
             }
         }
         const zone = this.state.zone;
-        const box = this.outline.el;
+        const box = this.outline();
         if (!box) {
             return;
         }

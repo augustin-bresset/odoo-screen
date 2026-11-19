@@ -3,51 +3,43 @@
  * model, the record, the menu, the address. Each member only when it is
  * known; a member that cannot be read is left out, and the remark is still
  * made.
+ *
+ * Plain values in, plain values out: what the web client shows is read by
+ * `shownNow` (odoo.js).
  */
 
 import { dialogOf } from "./zone";
 
 const MAX_URL = 500;
 
-function attempt(read) {
-    try {
-        return read();
-    } catch {
-        return undefined;
-    }
-}
-
-/** The place of `zone`, read from the action and menu services at this instant. */
-export function placeOf(services, zone) {
+/** The place of `zone` on the screen `shown` (see `shownNow`), at the address `url`. */
+export function placeOf(shown, zone, url = window.location.pathname + window.location.search) {
     const place = {};
-    const controller = attempt(() => services.action.currentController);
-    const action = controller?.action || {};
+    const action = shown.action || {};
     const client = action.type === "ir.actions.client";
 
     const screen = action.xml_id || (client && action.tag) || (action.id && `action-${action.id}`);
     if (screen) {
         place.screen = String(screen);
     }
-    const view = client ? "client" : attempt(() => controller.view?.type);
+    const view = client ? "client" : shown.view;
     if (view) {
         place.view = view;
     }
-    const model = !client && attempt(() => controller.props?.resModel);
-    if (model) {
-        place.record_type = model;
+    if (!client && shown.model) {
+        place.record_type = shown.model;
     }
-    const record = attempt(() => controller.currentState?.resId ?? controller.props?.resId);
-    if (view === "form" && Number.isInteger(record) && record > 0) {
-        place.record = record;
+    if (view === "form" && Number.isInteger(shown.record) && shown.record > 0) {
+        place.record = shown.record;
     }
-    const menu = attempt(() => services.menu.getCurrentApp()?.xmlid);
-    if (menu) {
-        place.menu = menu;
+    if (shown.app) {
+        place.menu = shown.app;
     }
-    place.url = (window.location.pathname + window.location.search).slice(0, MAX_URL);
+    place.url = url.slice(0, MAX_URL);
 
-    // The name of the screen, as the person reads it: the action's, never a record's.
-    const screenName = attempt(() => action.name); // not the controller's display name: on a form, a record's
+    // The name of the screen, as the person reads it: the action's, never a record's
+    // (not the controller's display name: on a form, it is a record's).
+    const screenName = action.name;
 
     const dialog = zone?.el ? dialogOf(zone.el) : null;
     if (dialog) {
