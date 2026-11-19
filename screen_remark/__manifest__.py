@@ -12,13 +12,13 @@ A remark keeps where it was pointed by the names Odoo gives (the action,
 the model, the record, the view, the field), never a value shown on the
 screen. The module changes nothing of Odoo: turned off, it is not there.
 """,
-    "version": "18.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Productivity",
     "license": "LGPL-3",
     "depends": ["web"],
     "data": [
         "security/screen_remark_security.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/screen_remark_data.xml",
         "views/screen_remark_views.xml",
     ],

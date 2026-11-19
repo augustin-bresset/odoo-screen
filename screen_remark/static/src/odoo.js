@@ -1,7 +1,7 @@
 /**
  * What the module takes from OWL and from the web client of Odoo, in one
  * place: the other files import from here, never from "@odoo/owl" or
- * "@web/...". Written for Odoo 18 (OWL 2).
+ * "@web/...". Written for Odoo 20 (OWL 3).
  *
  * At a version jump of Odoo, this file is the one that changes. What it
  * cannot hide is in the templates: an element is named by `t-ref`, the
@@ -12,7 +12,8 @@
  * module a term belongs to; it is the same in every version.
  */
 
-import { Component, onMounted, onWillUnmount, reactive, useEffect, useRef, useState } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, proxy, signal } from "@odoo/owl";
+import { useLayoutEffect } from "@web/owl2/utils";
 
 export { Component, onMounted, onWillUnmount };
 export { browser } from "@web/core/browser/browser";
@@ -23,26 +24,30 @@ export { useService } from "@web/core/utils/hooks";
 
 /** A state shared by a service and its components: a change redraws those that follow it. */
 export function sharedState(values) {
-    return reactive(values);
+    return proxy(values);
 }
 
-/** In `setup()`: the component is redrawn when `state` (a shared state) changes. */
+/**
+ * In `setup()`: the component is redrawn when `state` (a shared state) changes.
+ * OWL 3 redraws a component on what its template reads: nothing to subscribe.
+ */
 export function useSharedState(state) {
-    return useState(state);
+    return state;
 }
 
 /** In `setup()`: the component's own state; a change redraws it. */
 export function useOwnState(values) {
-    return useState(values);
+    return proxy(values);
 }
 
 /**
- * In `setup()`: the element of the template named `name` (`t-ref="name"`).
- * The answer is a function: `el()` is the element, or null before it is drawn.
+ * In `setup()`: an element of the template. The answer is a function:
+ * `el()` is the element, or null before it is drawn. OWL 3 names it by the
+ * property that holds it: `this.outline = useElement("outline")` is drawn
+ * with `t-ref="this.outline"` (the name is kept for OWL 2).
  */
-export function useElement(name) {
-    const ref = useRef(name);
-    return () => ref.el;
+export function useElement() {
+    return signal.ref();
 }
 
 /**
@@ -50,7 +55,7 @@ export function useElement(name) {
  * dependencies change; what it returns is called to undo it.
  */
 export function useEffectOn(effect, deps) {
-    useEffect(effect, deps);
+    useLayoutEffect(effect, deps);
 }
 
 /**

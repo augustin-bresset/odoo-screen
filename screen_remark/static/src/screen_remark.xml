@@ -8,7 +8,7 @@
                     <span>Point at what troubles you, then click it.</span>
                     <button type="button" class="btn btn-sm btn-light" t-on-click="() => this.remarks.stop()">Stop</button>
                 </div>
-                <div class="o_screen_remark_outline" t-ref="outline" style="display: none">
+                <div class="o_screen_remark_outline" t-ref="this.outline" style="display: none">
                     <div t-if="this.state.zone" class="o_screen_remark_tag">
                         <span class="o_screen_remark_tag_label" t-if="this.state.zone.label" t-out="this.state.zone.label"/>
                         <span class="o_screen_remark_tag_kind" t-out="this.words[this.state.zone.element]"/>
@@ -21,7 +21,7 @@
             <div t-if="this.state.justSent" class="o_screen_remark_sent" role="status">Sent. The answer will be in My remarks.</div>
             <button t-if="this.local.floating and !this.state.on" type="button"
                     class="btn btn-primary o_screen_remark_float" t-on-click="() => this.remarks.start()">
-                <i class="fa fa-crosshairs me-1" aria-hidden="true"/>Remark
+                <i class="oi me-1" data-icon="my_location" aria-hidden="true"/>Remark
             </button>
         </div>
     </t>
@@ -30,7 +30,7 @@
         <div class="o_screen_remark o_screen_remark_panel shadow" t-att-class="{ o_sheet: this.position.sheet }"
              t-att-style="this.style" role="dialog" aria-label="Remark">
             <p class="o_screen_remark_sentence" t-out="this.sentence"/>
-            <textarea t-ref="textarea" class="form-control" rows="4" t-att-maxlength="this.maxText"
+            <textarea t-ref="this.textarea" class="form-control" rows="4" t-att-maxlength="this.maxText"
                       placeholder="Say it in your own words (optional)"
                       t-att-value="this.local.text" t-on-input="(ev) => this.onInput(ev)"/>
             <p t-if="this.local.fromDraft" class="o_screen_remark_note">Typed earlier, not sent.</p>
@@ -51,12 +51,12 @@
             <button type="button" class="o_nav_entry btn o_screen_remark_toggle" t-att-class="{ active: this.state.on }"
                     t-att-aria-pressed="this.state.on ? 'true' : 'false'" title="Point at what troubles you on this screen"
                     t-on-click="() => this.toggle()">
-                <i class="fa fa-crosshairs" aria-hidden="true"/>
+                <i class="oi" data-icon="my_location" aria-hidden="true"/>
                 <span class="d-none d-md-inline ms-1">Remark</span>
             </button>
             <Dropdown position="'bottom-end'" menuClass="'o_screen_remark o_screen_remark_mine'" onOpened="() => this.onOpened()">
                 <button type="button" class="o_nav_entry btn o_screen_remark_mine_toggle" title="My remarks">
-                    <i class="fa fa-caret-down" aria-hidden="true"/>
+                    <i class="oi" data-icon="arrow_drop_down" aria-hidden="true"/>
                     <span t-if="this.state.unread" class="badge rounded-pill o_screen_remark_count" t-out="this.state.unread"/>
                 </button>
                 <t t-set-slot="content">

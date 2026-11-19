@@ -5,23 +5,16 @@
         <field name="sequence">90</field>
     </record>
 
-    <!-- Those who read the remarks and answer them. Implied by no other group: it is given to someone. -->
-    <record id="group_remark_reader" model="res.groups">
-        <field name="name">Read and answer remarks</field>
+    <!-- The user form offers one choice per privilege: none, or reading and answering. -->
+    <record id="privilege_screen_remark" model="res.groups.privilege">
+        <field name="name">Remarks</field>
+        <field name="sequence">90</field>
         <field name="category_id" ref="module_category_screen_remark"/>
     </record>
 
-    <record id="rule_remark_own" model="ir.rule">
-        <field name="name">Remarks: one's own</field>
-        <field name="model_id" ref="model_screen_remark"/>
-        <field name="domain_force">[('author_id', '=', user.id)]</field>
-        <field name="groups" eval="[Command.link(ref('base.group_user'))]"/>
-    </record>
-
-    <record id="rule_remark_reader" model="ir.rule">
-        <field name="name">Remarks: all, for those who answer</field>
-        <field name="model_id" ref="model_screen_remark"/>
-        <field name="domain_force">[(1, '=', 1)]</field>
-        <field name="groups" eval="[Command.link(ref('group_remark_reader'))]"/>
+    <!-- Those who read the remarks and answer them. Implied by no other group: it is given to someone. -->
+    <record id="group_remark_reader" model="res.groups">
+        <field name="name">Read and answer remarks</field>
+        <field name="privilege_id" ref="privilege_screen_remark"/>
     </record>
 </odoo>
