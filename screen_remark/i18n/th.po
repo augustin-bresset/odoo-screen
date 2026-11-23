@@ -20,8 +20,14 @@ msgstr ""
 #. module: screen_remark
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "%(label)s, on %(on)s"
-msgstr "%(label)s ใน %(on)s"
+msgid "%(what)s, in %(within)s"
+msgstr "%(what)s ในส่วน %(within)s"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "%(what)s, on %(on)s"
+msgstr "%(what)s ใน %(on)s"
 
 #. module: screen_remark
 #. odoo-javascript
@@ -31,9 +37,15 @@ msgstr "ปุ่มหนึ่ง"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "A button, on %(on)s"
-msgstr "ปุ่มหนึ่ง ใน %(on)s"
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "A card"
+msgstr "การ์ดใบหนึ่ง"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "A column of the board"
+msgstr "คอลัมน์หนึ่งของบอร์ด"
 
 #. module: screen_remark
 #. odoo-javascript
@@ -43,9 +55,15 @@ msgstr "ช่องหนึ่ง"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "A field, on %(on)s"
-msgstr "ช่องหนึ่ง ใน %(on)s"
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "A group of the list"
+msgstr "กลุ่มหนึ่งในรายการ"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "A line of the list"
+msgstr "บรรทัดหนึ่งในรายการ"
 
 #. module: screen_remark
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
@@ -189,6 +207,16 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
 msgid "Idea"
 msgstr "ไอเดีย"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__within_label
+msgid "Inside"
+msgstr "อยู่ใน"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__within
+msgid "Inside (names)"
+msgstr "อยู่ใน (ชื่อ)"
 
 #. module: screen_remark
 #. odoo-javascript
@@ -470,6 +498,11 @@ msgid "Stops them"
 msgstr "ทำงานต่อไม่ได้"
 
 #. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__tab
+msgid "Tab"
+msgstr "แท็บ"
+
+#. module: screen_remark
 #: model:ir.model.fields,help:screen_remark.field_screen_remark_answer__answer
 msgid "The author reads it in My remarks."
 msgstr "ผู้แจ้งจะอ่านได้ใน ข้อสังเกตของฉัน"
@@ -483,20 +516,14 @@ msgstr "ปุ่ม %(label)s"
 #. module: screen_remark
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "The button %(label)s, on %(on)s"
-msgstr "ปุ่ม %(label)s ใน %(on)s"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_panel.js:0
 msgid "The column %(label)s"
 msgstr "คอลัมน์ %(label)s"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "The column %(label)s, on %(on)s"
-msgstr "คอลัมน์ %(label)s ใน %(on)s"
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The company"
+msgstr "บริษัท"
 
 #. module: screen_remark
 #. odoo-javascript
@@ -506,15 +533,63 @@ msgstr "ช่อง %(label)s"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "The field %(label)s, on %(on)s"
-msgstr "ช่อง %(label)s ใน %(on)s"
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The filters on the side"
+msgstr "ตัวกรองด้านข้าง"
 
 #. module: screen_remark
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_panel.js:0
 msgid "The menu %(label)s"
 msgstr "เมนู %(label)s"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The messages and the history"
+msgstr "ข้อความและประวัติ"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The page numbers"
+msgstr "เลขหน้า"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The path at the top"
+msgstr "เส้นทางด้านบน"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The search"
+msgstr "ช่องค้นหา"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "The tab %(label)s"
+msgstr "แท็บ %(label)s"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The top bar"
+msgstr "แถบด้านบน"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The totals"
+msgstr "ยอดรวม"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The user menu"
+msgstr "เมนูผู้ใช้"
 
 #. module: screen_remark
 #. odoo-python
@@ -598,36 +673,42 @@ msgstr "ส่วน"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "button"
 msgstr "ปุ่ม"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "column"
 msgstr "คอลัมน์"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "field"
 msgstr "ช่อง"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "menu"
 msgstr "เมนู"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "screen"
 msgstr "หน้าจอ"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "tab"
+msgstr "แท็บ"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "zone"
 msgstr "ส่วน"

@@ -5,7 +5,6 @@
  * Odoo: a click on "Confirm" points at it and never confirms.
  */
 
-import { _t } from "@web/core/l10n/translation";
 import {
     Component,
     onWillUnmount,
@@ -17,19 +16,11 @@ import {
     useSharedState,
 } from "./odoo";
 import { RemarkPanel } from "./remark_panel";
-import { OWN, zoneAt } from "./zone";
+import { ELEMENT_WORDS } from "./words";
+import { forget, OWN, rectOf, zoneAt } from "./zone";
 
 // Stopped before Odoo sees them; scrolling (wheel, touchmove) is left alone.
 const POINTER_EVENTS = ["pointerdown", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "touchstart", "touchend"];
-
-export const ELEMENT_WORDS = {
-    field: _t("field"),
-    button: _t("button"),
-    column: _t("column"),
-    menu: _t("menu"),
-    zone: _t("zone"),
-    screen: _t("screen"),
-};
 
 export class RemarkOverlay extends Component {
     static template = "screen_remark.Overlay";
@@ -51,6 +42,7 @@ export class RemarkOverlay extends Component {
                 if (!on) {
                     return;
                 }
+                forget(); // what was measured on the screen before may have moved
                 const options = { capture: true };
                 const stop = (ev) => this.onPointerEvent(ev);
                 const move = (ev) => this.onMove(ev);
@@ -155,7 +147,7 @@ export class RemarkOverlay extends Component {
             box.style.display = "none";
             return;
         }
-        const r = zone.el.getBoundingClientRect();
+        const r = rectOf(zone); // the thing, and its label when it is drawn apart
         Object.assign(box.style, {
             display: "block",
             left: `${r.left - 3}px`,

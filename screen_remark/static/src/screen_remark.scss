@@ -62,7 +62,11 @@ body.o_screen_remark_on {
     color: #fff;
     font-size: 0.85rem;
     white-space: nowrap;
-    pointer-events: auto;
+    // drawn over a small thing at the top of the screen, the tag must not take the click meant for it
+    pointer-events: none;
+    .o_screen_remark_here {
+        pointer-events: auto;
+    }
     .o_screen_remark_tag_label {
         font-weight: 600;
         overflow: hidden;

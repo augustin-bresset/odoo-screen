@@ -6,6 +6,7 @@
 
 import { browser, registry, SCREEN_SHOWN, sharedState, shownNow } from "./odoo";
 import { placeOf } from "./place";
+import { worded } from "./words";
 
 const ASK_EVERY = 10 * 60 * 1000; // how often the count of answers is asked again
 
@@ -14,9 +15,9 @@ export const screenRemarkService = {
     start(env, { orm, action, menu }) {
         const state = sharedState({
             on: false,
-            zone: null, // what is pointed at: {el, element, name, label}
+            zone: null, // what is pointed at: {el, also, element, name, label, within}
             armed: false, // by touch: the zone is chosen, the panel not open yet
-            panel: null, // {place, screenName} while the panel is open
+            panel: null, // {place, screenName, key} while the panel is open
             unread: 0,
             justSent: false,
         });
@@ -41,17 +42,21 @@ export const screenRemarkService = {
             toggle() {
                 state.on ? remarks.stop() : remarks.start();
             },
+            /** `zone` as zoneAt found it, or null: kept with the module's words where the page gives none. */
             point(zone) {
-                state.zone = zone;
+                state.zone = worded(zone);
                 state.armed = false;
             },
-            open(zone = state.zone) {
-                if (!zone) {
+            /** The panel, on `zone` as zoneAt found it; on what is pointed at when none is given. */
+            open(zone) {
+                if (zone) {
+                    state.zone = worded(zone);
+                }
+                if (!state.zone) {
                     return;
                 }
-                state.zone = zone;
                 state.armed = false;
-                state.panel = placeOf(shownNow({ action, menu }), zone);
+                state.panel = placeOf(shownNow({ action, menu }), state.zone);
             },
             close() {
                 state.panel = null;

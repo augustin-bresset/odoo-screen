@@ -6,10 +6,15 @@ reads the remarks and answers them.
 ## For the people who use Odoo
 
 - **Remark**, in the bar at the top, turns the mode on. Point at what
-  troubles you (a field, a button, a column, a menu, or the screen itself)
-  and click it. Nothing on the screen reacts while the mode is on: a click
-  on "Confirm" points at it and never confirms. `Escape` or **Stop** ends
-  it.
+  troubles you and click it. Nothing on the screen reacts while the mode is
+  on: a click on "Confirm" points at it and never confirms. `Escape` or
+  **Stop** ends it.
+- What is outlined is what the remark will be about, the nearest thing
+  under the pointer: a field (by itself or by its label: both are outlined
+  together), a button (also one that is greyed out), a column, a tab, a
+  menu; else the part of the screen (the search, the page numbers, a line
+  of a list, a card of a board, the title of a group); else the screen or
+  the dialog itself.
 - Say it in your own words if you wish (nothing is required: pointing is
   already a remark), tick **It stops me from working** if it does, and
   **Send**.
@@ -35,11 +40,18 @@ author must find the answer.
 
 Where it was pointed, by the names Odoo gives (the action, the model, the
 record of a form, the view, the field or button, its label, the dialog),
-the author's words, whether it stops them, the author's groups, and when.
-Never a value shown on the screen. The server sets the author, the instant
-and the groups; it drops what does not pass its checks (an address must
-stay inside Odoo) and refuses more than 20 remarks a minute from one
-person (`screen_remark.per_minute`).
+what is around it in the page (the tab, the list of a form, the group, a
+zone a suite named), the author's words, whether it stops them, the
+author's groups, and when. The sentence the author reads says the same:
+"The column Amount, in Pieces, on Lots".
+
+Never a value shown on the screen. A part of a screen that shows only
+values (a card, a line, the path at the top, the name of the person in the
+bar) is said in the module's own words ("A card"), under a name of the
+module (`web.card`, `web.row`, `web.breadcrumb`...). The server sets the
+author, the instant and the groups; it drops what does not pass its checks
+(an address must stay inside Odoo) and refuses more than 20 remarks a
+minute from one person (`screen_remark.per_minute`).
 
 Remarks dealt with are deleted after 365 days
 (`screen_remark.keep_done_days`, 0 keeps them).
@@ -68,8 +80,14 @@ To be precise there, name the zones people work in:
   not where it is drawn (`workshop.queue`, not `left_panel`).
 - `data-remark-label`: what the person reads, when the zone's first heading
   does not say it. It may be translated; the name never is.
-- A named zone wins over what is inside it. Start with the zones people
-  work in all day; a screen left unmarked still receives remarks.
+- A field or a button inside a named zone is still said as itself, and
+  the zone as where it is: "The button Take the next, in Queue of lots".
+  Its technical name is the zone's (`zone:workshop.queue`), so remarks made
+  in a zone are found together whatever the language of their author. The
+  text, the headings and the blank of a zone are the zone.
+- A label is its field: by `for`, by wrapping the field, or drawn beside it.
+- Start with the zones people work in all day; a screen left unmarked still
+  receives remarks.
 
 ## Languages
 

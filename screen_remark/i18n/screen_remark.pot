@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0-20250606\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 11:15+0000\n"
-"PO-Revision-Date: 2026-11-13 11:15+0000\n"
+"POT-Creation-Date: 2026-11-22 17:33+0000\n"
+"PO-Revision-Date: 2026-11-22 17:33+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -18,7 +18,13 @@ msgstr ""
 #. module: screen_remark
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "%(label)s, on %(on)s"
+msgid "%(what)s, in %(within)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "%(what)s, on %(on)s"
 msgstr ""
 
 #. module: screen_remark
@@ -29,8 +35,14 @@ msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "A button, on %(on)s"
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "A card"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "A column of the board"
 msgstr ""
 
 #. module: screen_remark
@@ -41,8 +53,14 @@ msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "A field, on %(on)s"
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "A group of the list"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "A line of the list"
 msgstr ""
 
 #. module: screen_remark
@@ -186,6 +204,16 @@ msgstr ""
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark_answer__kind__idea
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
 msgid "Idea"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__within_label
+msgid "Inside"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__within
+msgid "Inside (names)"
 msgstr ""
 
 #. module: screen_remark
@@ -468,6 +496,11 @@ msgid "Stops them"
 msgstr ""
 
 #. module: screen_remark
+#: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__tab
+msgid "Tab"
+msgstr ""
+
+#. module: screen_remark
 #: model:ir.model.fields,help:screen_remark.field_screen_remark_answer__answer
 msgid "The author reads it in My remarks."
 msgstr ""
@@ -481,19 +514,13 @@ msgstr ""
 #. module: screen_remark
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "The button %(label)s, on %(on)s"
-msgstr ""
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_panel.js:0
 msgid "The column %(label)s"
 msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "The column %(label)s, on %(on)s"
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The company"
 msgstr ""
 
 #. module: screen_remark
@@ -504,14 +531,62 @@ msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_panel.js:0
-msgid "The field %(label)s, on %(on)s"
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The filters on the side"
 msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_panel.js:0
 msgid "The menu %(label)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The messages and the history"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The page numbers"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The path at the top"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The search"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "The tab %(label)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The top bar"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The totals"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "The user menu"
 msgstr ""
 
 #. module: screen_remark
@@ -596,36 +671,42 @@ msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "button"
 msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "column"
 msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "field"
 msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "menu"
 msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "screen"
 msgstr ""
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/remark_overlay.js:0
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "tab"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
 msgid "zone"
 msgstr ""

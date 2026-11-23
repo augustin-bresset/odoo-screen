@@ -28,9 +28,11 @@ SENT = (
     "field",
     "label",
     "dialog",
+    "within",
+    "within_label",
     "url",
 )
-NAMES = ("screen", "menu", "record_type", "field")  # identifiers of Odoo, or paths of them
+NAMES = ("screen", "menu", "record_type", "field", "within")  # identifiers of Odoo, or paths of them
 NAME = re.compile(r"^[A-Za-z0-9_.,:-]{1,200}$")
 VIEWS = {
     "form",
@@ -46,11 +48,12 @@ VIEWS = {
     "hierarchy",
     "client",
 }
-CUT = {"text": 2000, "label": 120, "dialog": 120, "url": 500}
+CUT = {"text": 2000, "label": 120, "dialog": 120, "within_label": 200, "url": 500}
 ELEMENTS = [
     ("field", "Field"),
     ("button", "Button"),
     ("column", "Column"),
+    ("tab", "Tab"),
     ("menu", "Menu"),
     ("zone", "Zone"),
     ("screen", "Screen"),
@@ -85,6 +88,9 @@ class ScreenRemark(models.Model):
     field = fields.Char("Field, column or button", readonly=True)
     label = fields.Char("Label", readonly=True)
     dialog = fields.Char("Dialog", readonly=True)
+    # What is around the thing pointed at, outermost first: `tab:pieces,field:line_ids`, and as the author read it.
+    within = fields.Char("Inside (names)", readonly=True)
+    within_label = fields.Char("Inside", readonly=True)
     url = fields.Char("Address", readonly=True)
     place = fields.Char("Place", compute="_compute_place", store=True, index=True)
     stops = fields.Integer("Stop their author", compute="_compute_stops", store=True, aggregator="sum")
@@ -98,10 +104,13 @@ class ScreenRemark(models.Model):
     answer = fields.Text("Answer", readonly=True)
     answer_read = fields.Boolean("Answer read", readonly=True)
 
-    @api.depends("record_type", "view", "field", "screen", "label")
+    @api.depends("record_type", "view", "field", "screen", "label", "within")
     def _compute_place(self):
         for remark in self:
-            parts = [remark.record_type or remark.screen, remark.view, remark.field or remark.label]
+            # by names, which do not change with the author's language; a thing without a name
+            # is said by what is around it, then by its label
+            thing = [remark.field] if remark.field else [remark.within, remark.label]
+            parts = [remark.record_type or remark.screen, remark.view, *thing]
             remark.place = " / ".join(p for p in parts if p)
 
     @api.depends("blocking")
@@ -275,6 +284,7 @@ class ScreenRemark(models.Model):
                 "record_type": r.record_type,
                 "model_name": model_name(self.env, r.record_type) or False,
                 "dialog": r.dialog,
+                "within_label": r.within_label,
                 "screen": r.screen,
                 "record": r.record or False,
                 "url": r.url,

@@ -16,7 +16,7 @@
                                 t-on-click="() => this.openFromTag()">Remark here</button>
                     </div>
                 </div>
-                <RemarkPanel t-if="this.state.panel" t-key="this.state.panel.place.label + (this.state.panel.place.field || '')"/>
+                <RemarkPanel t-if="this.state.panel" t-key="this.state.panel.key"/>
             </t>
             <div t-if="this.state.justSent" class="o_screen_remark_sent" role="status">Sent. The answer will be in My remarks.</div>
             <button t-if="this.local.floating and !this.state.on" type="button"

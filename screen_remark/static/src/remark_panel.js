@@ -6,6 +6,7 @@
 
 import { _t } from "@web/core/l10n/translation";
 import { browser, Component, onMounted, useElement, useOwnState, useService, useSharedState } from "./odoo";
+import { rectOf } from "./zone";
 
 const WIDTH = 340;
 const MAX_TEXT = 2000;
@@ -26,35 +27,43 @@ export function panelPosition(rect, width = window.innerWidth, height = window.i
     return { left: Math.max(gap, Math.min(rect.left, width - WIDTH - gap)), top: Math.min(rect.bottom + gap, height - 360) };
 }
 
-/** The sentence that says what was pointed at. */
-export function sentenceOf(place, screenName) {
+/** What was pointed at, by itself: "The field Weight", "A button", "Queue of lots". */
+function thingOf(place) {
     const label = place.label || place.field || "";
-    const on = place.dialog || screenName || "";
-    if (!label && (place.element === "field" || place.element === "button")) {
-        // a control drawn with no label anywhere: said by what it is, and where
-        if (place.element === "button") {
-            return on ? _t("A button, on %(on)s", { on }) : _t("A button");
-        }
-        return on ? _t("A field, on %(on)s", { on }) : _t("A field");
-    }
     switch (place.element) {
         case "field":
-            return on ? _t("The field %(label)s, on %(on)s", { label, on }) : _t("The field %(label)s", { label });
+            // a control drawn with no label anywhere is said by what it is
+            return label ? _t("The field %(label)s", { label }) : _t("A field");
         case "button":
-            return on ? _t("The button %(label)s, on %(on)s", { label, on }) : _t("The button %(label)s", { label });
+            return label ? _t("The button %(label)s", { label }) : _t("A button");
         case "column":
-            return on ? _t("The column %(label)s, on %(on)s", { label, on }) : _t("The column %(label)s", { label });
+            return _t("The column %(label)s", { label });
+        case "tab":
+            return _t("The tab %(label)s", { label });
         case "menu":
             return _t("The menu %(label)s", { label });
-        case "zone":
-            return on ? _t("%(label)s, on %(on)s", { label, on }) : label;
         default:
-            return _t("This screen: %(on)s", { on: on || label });
+            return label;
     }
 }
 
-function draftKey(place) {
-    return `screen_remark:draft:${place.screen || ""}|${place.record_type || ""}|${place.field || place.label || ""}`;
+/**
+ * The sentence that says what was pointed at: the thing, what is around it
+ * in the page, and the screen. "The column Amount, in Pieces, on Lots".
+ */
+export function sentenceOf(place, screenName) {
+    const on = place.dialog || screenName || "";
+    if (!place.element || place.element === "screen") {
+        return _t("This screen: %(on)s", { on: on || place.label || "" });
+    }
+    let what = thingOf(place);
+    if (place.element === "menu") {
+        return what;
+    }
+    if (place.within_label) {
+        what = _t("%(what)s, in %(within)s", { what, within: place.within_label });
+    }
+    return on ? _t("%(what)s, on %(on)s", { what, on }) : what;
 }
 
 export class RemarkPanel extends Component {
@@ -63,10 +72,10 @@ export class RemarkPanel extends Component {
     setup() {
         this.remarks = useService("screen_remark");
         this.state = useSharedState(this.remarks.state);
-        const { place, screenName } = this.state.panel;
+        const { place, screenName, key } = this.state.panel;
         this.place = place;
         this.sentence = sentenceOf(place, screenName);
-        this.key = draftKey(place);
+        this.key = `screen_remark:draft:${key}`; // what is typed is kept for this place, and no other
         const draft = this.readDraft();
         this.local = useOwnState({
             text: draft?.text || "",
@@ -77,7 +86,8 @@ export class RemarkPanel extends Component {
         });
         this.textarea = useElement("textarea");
         this.maxText = MAX_TEXT;
-        const rect = this.state.zone?.el?.getBoundingClientRect?.() || { top: 80, left: 80, right: 80, bottom: 80 };
+        const zone = this.state.zone;
+        const rect = zone?.el?.isConnected ? rectOf(zone) : { top: 80, left: 80, right: 80, bottom: 80 };
         this.position = panelPosition(rect);
         onMounted(() => this.textarea()?.focus());
     }

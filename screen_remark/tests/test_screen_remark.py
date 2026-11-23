@@ -71,6 +71,33 @@ class TestScreenRemark(TransactionCase):
         self.assertFalse(self.make(self.worker, url="//elsewhere.example.com/x").url)
         self.assertEqual(self.make(self.worker).record_type, "res.partner")
 
+    def test_what_is_around_is_kept(self):
+        remark = self.make(
+            self.worker,
+            element="tab",
+            field="pieces",
+            label="Pieces",
+            within="zone:workshop.queue,tab:pieces,field:line_ids",
+            within_label="  Queue of lots \u203a  Pieces ",
+        )
+        self.assertEqual(remark.element, "tab")
+        self.assertEqual(remark.within, "zone:workshop.queue,tab:pieces,field:line_ids")
+        self.assertEqual(remark.within_label, "Queue of lots \u203a Pieces")
+        self.assertEqual(self.Remark.with_user(self.worker).mine()[0]["within_label"], "Queue of lots \u203a Pieces")
+        dropped = self.make(self.worker, within="tab:<script>", within_label="W" * 500)
+        self.assertFalse(dropped.within)
+        self.assertEqual(len(dropped.within_label), 200)
+
+    def test_a_thing_without_a_name_is_placed_by_what_is_around_it(self):
+        bare = {"screen": "suite.action_workshop", "record_type": False, "view": "client", "element": "button"}
+        in_zone = self.make(self.worker, **bare, field=False, label="Take the next", within="zone:workshop.queue")
+        self.assertEqual(in_zone.place, "suite.action_workshop / client / zone:workshop.queue / Take the next")
+        alone = self.make(self.worker, **bare, field=False, label="Weigh")
+        self.assertEqual(alone.place, "suite.action_workshop / client / Weigh")
+        # a name says the place by itself: what is around it is not repeated
+        named = self.make(self.worker, within="tab:contacts,field:child_ids")
+        self.assertEqual(named.place, "res.partner / form / child_ids.email")
+
     def test_a_remark_without_a_word_is_a_remark(self):
         remark = self.make(self.worker, text="", blocking=False)
         self.assertFalse(remark.text)

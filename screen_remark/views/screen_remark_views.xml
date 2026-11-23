@@ -8,6 +8,7 @@
                 <field name="time"/>
                 <field name="place"/>
                 <field name="label"/>
+                <field name="within_label" optional="hide"/>
                 <field name="text"/>
                 <field name="blocking" widget="boolean"/>
                 <field name="stops" sum="Stop their author" optional="hide"/>
@@ -50,6 +51,8 @@
                         <group>
                             <field name="element"/>
                             <field name="field"/>
+                            <field name="within_label" invisible="not within_label"/>
+                            <field name="within" invisible="not within"/>
                             <field name="dialog" invisible="not dialog"/>
                         </group>
                         <group>
