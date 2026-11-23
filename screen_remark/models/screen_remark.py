@@ -13,7 +13,8 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from ..odoo_api import group_xmlids, model_name, param_int, signed_in
+from ..odoo_api import field_string, group_xmlids, model_name, param_int, recompute, signed_in
+from .screen_remark_place import MEMBERS
 
 # What the page may send. Everything else is set here, or dropped.
 SENT = (
@@ -67,6 +68,23 @@ KINDS = [
 STATES = [("received", "Received"), ("seen", "Seen"), ("done", "Done")]
 
 
+def place_of(values):
+    """The place of a remark (a remark, or the values of one), by names: they do not change with the
+    author's language, and remarks made at one place in different languages share it.
+
+    A thing without a name is said by what is around it, then by its label;
+    the whole screen by the screen's names alone, as its label is its title as
+    the author read it (in a dialog, the title is all that tells one dialog
+    from another).
+    """
+    label = values["label"]
+    if values["element"] == "screen" and not values["dialog"]:
+        label = None
+    thing = [values["field"]] if values["field"] else [values["within"], label]
+    parts = [values["record_type"] or values["screen"], values["view"], *thing]
+    return " / ".join(p for p in parts if p)
+
+
 class ScreenRemark(models.Model):
     _name = "screen.remark"
     _description = "Remark on a screen"
@@ -92,7 +110,9 @@ class ScreenRemark(models.Model):
     within = fields.Char("Inside (names)", readonly=True)
     within_label = fields.Char("Inside", readonly=True)
     url = fields.Char("Address", readonly=True)
-    place = fields.Char("Place", compute="_compute_place", store=True, index=True)
+    # The place by names, the key remarks are found together by; `place_id` says it to the reader.
+    place = fields.Char("Place (names)", compute="_compute_place", store=True, index=True)
+    place_id = fields.Many2one("screen.remark.place", "Place", readonly=True, index=True, ondelete="restrict")
     stops = fields.Integer("Stop their author", compute="_compute_stops", store=True, aggregator="sum")
 
     state = fields.Selection(STATES, "State", required=True, default="received", readonly=True, index=True)
@@ -104,14 +124,10 @@ class ScreenRemark(models.Model):
     answer = fields.Text("Answer", readonly=True)
     answer_read = fields.Boolean("Answer read", readonly=True)
 
-    @api.depends("record_type", "view", "field", "screen", "label", "within")
+    @api.depends("record_type", "view", "field", "screen", "label", "within", "element", "dialog")
     def _compute_place(self):
         for remark in self:
-            # by names, which do not change with the author's language; a thing without a name
-            # is said by what is around it, then by its label
-            thing = [remark.field] if remark.field else [remark.within, remark.label]
-            parts = [remark.record_type or remark.screen, remark.view, *thing]
-            remark.place = " / ".join(p for p in parts if p)
+            remark.place = place_of(remark)
 
     @api.depends("blocking")
     def _compute_stops(self):
@@ -162,21 +178,8 @@ class ScreenRemark(models.Model):
         """A field or column the page found no label for is named as Odoo names it, in the author's language."""
         if kept.get("label") or kept.get("element") not in ("field", "column") or kept.get("dialog"):
             return kept
-        label = self._field_string(kept.get("record_type"), kept.get("field"))
+        label = field_string(self.env, kept.get("record_type"), kept.get("field"))
         return {**kept, "label": label[: CUT["label"]]} if label else kept
-
-    @api.model
-    def _field_string(self, model, path):
-        if not model or not path or model not in self.env:
-            return None
-        names = path.split(".")
-        for name in names[:-1]:
-            field = self.env[model]._fields.get(name)
-            if field is None or not field.relational:
-                return None
-            model = field.comodel_name
-        described = self.env[model].sudo().fields_get([names[-1]], ["string"])
-        return described.get(names[-1], {}).get("string")
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -200,7 +203,28 @@ class ScreenRemark(models.Model):
             }
             for vals in vals_list
         ]
+        # the place, made with the first remark there: its author has no right on places
+        described = [{**{m: v.get(m) for m in MEMBERS}, "key": place_of(_Members(v))} for v in made]
+        for vals, place in zip(made, self.env["screen.remark.place"].sudo()._for(described), strict=True):
+            vals["place_id"] = place.id
         return super().create(made)
+
+    @api.model
+    def _place_all(self):
+        """Every remark at its place: the place said again by today's rule, then the places made.
+
+        For the remarks made before there were places, or before the rule of
+        `place` changed: the members of a place are those of the oldest remark
+        made there.
+        """
+        remarks = self.sudo().search([], order="time, id")
+        recompute(remarks, "place")
+        described = [{**{m: r[m] for m in MEMBERS}, "key": r.place} for r in remarks]
+        places = self.env["screen.remark.place"].sudo()._for(described)
+        for remark, place in zip(remarks, places, strict=True):
+            if remark.place_id != place:
+                remark.place_id = place
+        self.env["screen.remark.place"].sudo().search([("remark_ids", "=", False)]).unlink()
 
     # --- What happens to it ---------------------------------------------------
 
@@ -315,7 +339,16 @@ class ScreenRemark(models.Model):
         )
         count = len(old)
         old.unlink()
+        # a place no remark points at any more is forgotten with its last remark
+        self.env["screen.remark.place"].sudo().search([("remark_ids", "=", False)]).unlink()
         return count
+
+
+class _Members(dict):
+    """The values of a remark about to be made, a member not sent being empty, as on a remark."""
+
+    def __missing__(self, key):
+        return False
 
 
 class ScreenRemarkAnswer(models.TransientModel):

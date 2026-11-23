@@ -29,9 +29,21 @@ reads the remarks and answers them.
 
 Give the group **Read and answer remarks** (category *Remarks*) to the
 people who read and answer; nobody has it by default. They get the menu
-**Remarks**: the remarks grouped by the place they point at, a board by
-state, and on each remark **Seen**, **Answer** (the answer, and the kind
-of the remark: unclear, missing, wrong, idea) and **Go there**.
+**Remarks**: the remarks to deal with (received or seen), newest first,
+each with when it was sent, the place it points at, what was said, by
+whom, whether it stops them, its kind and its state; a board by state; and
+on each remark **Seen**, **Answer** (the answer, and the kind of the
+remark: unclear, missing, wrong, idea) and **Go there**.
+
+The place is said in the reader's language, as Odoo says it: the screen
+(the kind of record and its view, "Lot (List)", or the name of the
+action), what is around the thing, then the thing ("Lot (Form) › Pieces ›
+Amount"). Remarks made at one place share it whatever the language of
+their authors: **Group by › Place** puts them together, and searching a
+place finds it by any word of its name. What is around the thing and a
+label Odoo does not know (a button, a zone) are said as the first author
+read them. The names the place is kept by (`res.partner / form /
+child_ids.email`) are in the column **Place (names)**, hidden by default.
 
 Nobody can change or delete what someone said. A remark is signed: its
 author must find the answer.

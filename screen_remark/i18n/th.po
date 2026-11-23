@@ -66,9 +66,9 @@ msgid "A line of the list"
 msgstr "บรรทัดหนึ่งในรายการ"
 
 #. module: screen_remark
-#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
-msgid "A screen"
-msgstr "หน้าจอหนึ่ง"
+#: model:ir.model.constraint,message:screen_remark.constraint_screen_remark_place_key_unique
+msgid "A place is made once."
+msgstr "ตำแหน่งหนึ่งสร้างได้เพียงครั้งเดียว"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__url
@@ -133,12 +133,14 @@ msgstr "คอลัมน์"
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__create_uid
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__create_uid
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__create_date
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__create_date
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__create_date
 msgid "Created on"
 msgstr ""
 
@@ -159,12 +161,14 @@ msgstr "จัดการเมื่อ"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__dialog
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__dialog
 msgid "Dialog"
 msgstr "หน้าต่าง"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__display_name
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__display_name
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -180,6 +184,7 @@ msgstr "ช่อง"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__field
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__field
 msgid "Field, column or button"
 msgstr "ช่อง คอลัมน์ หรือปุ่ม"
 
@@ -198,6 +203,7 @@ msgstr "กลุ่มของผู้แจ้ง"
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__id
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__id
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__id
 msgid "ID"
 msgstr ""
 
@@ -210,11 +216,13 @@ msgstr "ไอเดีย"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__within_label
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__within_label
 msgid "Inside"
 msgstr "อยู่ใน"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__within
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__within
 msgid "Inside (names)"
 msgstr "อยู่ใน (ชื่อ)"
 
@@ -230,6 +238,11 @@ msgid "It stops them from working"
 msgstr "ทำให้ผู้แจ้งทำงานต่อไม่ได้"
 
 #. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__key
+msgid "Key"
+msgstr "คีย์"
+
+#. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__kind
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__kind
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
@@ -238,24 +251,28 @@ msgstr "ประเภท"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__record_type
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__record_type
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
 msgid "Kind of record"
 msgstr "ประเภทของข้อมูล"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__label
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__label
 msgid "Label"
 msgstr "ชื่อที่แสดง"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__write_uid
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__write_uid
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__write_date
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__write_date
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -326,14 +343,25 @@ msgstr "เฉพาะผู้ที่ตอบข้อสังเกตเ
 #: model_terms:ir.actions.act_window,help:screen_remark.action_screen_remark
 msgid ""
 "People point at what troubles them on a screen with the button Remark, at "
-"the top. Their remarks come here, grouped by the place they point at."
-msgstr "ผู้ใช้ชี้สิ่งที่ทำให้ติดขัดบนหน้าจอด้วยปุ่ม ข้อสังเกต ที่ด้านบน ข้อสังเกตจะมาที่นี่ โดยจัดกลุ่มตามตำแหน่งที่ชี้"
+"the top. Their remarks come here, newest first, each with the place it "
+"points at, when it was sent and where it stands."
+msgstr "ผู้ใช้ชี้สิ่งที่ทำให้ติดขัดบนหน้าจอด้วยปุ่ม ข้อสังเกต ที่ด้านบน ข้อสังเกตจะมาที่นี่ เรียงจากล่าสุดก่อน แต่ละข้อบอกตำแหน่งที่ชี้ เวลาที่ส่ง และสถานะ"
 
 #. module: screen_remark
-#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__place
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__place_id
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
 msgid "Place"
 msgstr "ตำแหน่ง"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__place
+msgid "Place (names)"
+msgstr "ตำแหน่ง (ชื่อ)"
+
+#. module: screen_remark
+#: model:ir.model,name:screen_remark.model_screen_remark_place
+msgid "Place remarks point at"
+msgstr "ตำแหน่งที่ข้อสังเกตชี้"
 
 #. module: screen_remark
 #. odoo-javascript
@@ -349,6 +377,7 @@ msgstr "ชี้ไปที่สิ่งที่ทำให้คุณต
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__element
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__element
 msgid "Pointed at"
 msgstr "สิ่งที่ชี้"
 
@@ -396,6 +425,7 @@ msgstr "ข้อสังเกตบนหน้าจอ"
 #. module: screen_remark
 #: model:ir.actions.act_window,name:screen_remark.action_screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__remark_ids
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__remark_ids
 #: model:ir.module.category,name:screen_remark.module_category_screen_remark
 #: model:ir.ui.menu,name:screen_remark.menu_screen_remark
 #: model:ir.ui.menu,name:screen_remark.menu_screen_remark_root
@@ -420,6 +450,7 @@ msgstr "บอกด้วยคำของคุณเอง (ไม่บั�
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__screen
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__screen
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__screen
 msgid "Screen"
 msgstr "หน้าจอ"
@@ -605,6 +636,11 @@ msgstr "หน้าจอนี้: %(on)s"
 
 #. module: screen_remark
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "To deal with"
+msgstr "รอจัดการ"
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
 msgid "To read"
 msgstr "รออ่าน"
 
@@ -635,6 +671,7 @@ msgstr "ไม่รู้จักประเภทข้อสังเกต
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__view
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__view
 msgid "View"
 msgstr "มุมมอง"
 

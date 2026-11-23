@@ -64,8 +64,8 @@ msgid "A line of the list"
 msgstr ""
 
 #. module: screen_remark
-#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
-msgid "A screen"
+#: model:ir.model.constraint,message:screen_remark.constraint_screen_remark_place_key_unique
+msgid "A place is made once."
 msgstr ""
 
 #. module: screen_remark
@@ -131,12 +131,14 @@ msgstr ""
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__create_uid
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__create_uid
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__create_uid
 msgid "Created by"
 msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__create_date
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__create_date
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__create_date
 msgid "Created on"
 msgstr ""
 
@@ -157,12 +159,14 @@ msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__dialog
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__dialog
 msgid "Dialog"
 msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__display_name
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__display_name
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -178,6 +182,7 @@ msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__field
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__field
 msgid "Field, column or button"
 msgstr ""
 
@@ -196,6 +201,7 @@ msgstr ""
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__id
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__id
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__id
 msgid "ID"
 msgstr ""
 
@@ -208,11 +214,13 @@ msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__within_label
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__within_label
 msgid "Inside"
 msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__within
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__within
 msgid "Inside (names)"
 msgstr ""
 
@@ -228,6 +236,11 @@ msgid "It stops them from working"
 msgstr ""
 
 #. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__key
+msgid "Key"
+msgstr ""
+
+#. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__kind
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__kind
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
@@ -236,24 +249,28 @@ msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__record_type
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__record_type
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
 msgid "Kind of record"
 msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__label
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__label
 msgid "Label"
 msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__write_uid
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__write_uid
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__write_uid
 msgid "Last Updated by"
 msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__write_date
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__write_date
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__write_date
 msgid "Last Updated on"
 msgstr ""
 
@@ -324,13 +341,24 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:screen_remark.action_screen_remark
 msgid ""
 "People point at what troubles them on a screen with the button Remark, at "
-"the top. Their remarks come here, grouped by the place they point at."
+"the top. Their remarks come here, newest first, each with the place it "
+"points at, when it was sent and where it stands."
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__place_id
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "Place"
 msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__place
-#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
-msgid "Place"
+msgid "Place (names)"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model,name:screen_remark.model_screen_remark_place
+msgid "Place remarks point at"
 msgstr ""
 
 #. module: screen_remark
@@ -347,6 +375,7 @@ msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__element
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__element
 msgid "Pointed at"
 msgstr ""
 
@@ -394,6 +423,7 @@ msgstr ""
 #. module: screen_remark
 #: model:ir.actions.act_window,name:screen_remark.action_screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark_answer__remark_ids
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__remark_ids
 #: model:ir.module.category,name:screen_remark.module_category_screen_remark
 #: model:ir.ui.menu,name:screen_remark.menu_screen_remark
 #: model:ir.ui.menu,name:screen_remark.menu_screen_remark_root
@@ -418,6 +448,7 @@ msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__screen
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__screen
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__element__screen
 msgid "Screen"
 msgstr ""
@@ -603,6 +634,11 @@ msgstr ""
 
 #. module: screen_remark
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+msgid "To deal with"
+msgstr ""
+
+#. module: screen_remark
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
 msgid "To read"
 msgstr ""
 
@@ -633,6 +669,7 @@ msgstr ""
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__view
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_place__view
 msgid "View"
 msgstr ""
 

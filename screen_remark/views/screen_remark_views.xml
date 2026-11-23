@@ -6,13 +6,14 @@
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false" decoration-muted="state == 'done'" decoration-bf="blocking and state != 'done'">
                 <field name="time"/>
-                <field name="place"/>
-                <field name="label"/>
+                <field name="place_id" options="{'no_open': True}"/>
+                <field name="place" optional="hide"/>
+                <field name="label" optional="hide"/>
                 <field name="within_label" optional="hide"/>
                 <field name="text"/>
+                <field name="author_id" widget="many2one_avatar_user"/>
                 <field name="blocking" widget="boolean"/>
                 <field name="stops" sum="Stop their author" optional="hide"/>
-                <field name="author_id" widget="many2one_avatar_user"/>
                 <field name="kind"/>
                 <field name="state" widget="badge" decoration-info="state == 'received'" decoration-warning="state == 'seen'" decoration-success="state == 'done'"/>
             </list>
@@ -33,7 +34,7 @@
                 </header>
                 <sheet>
                     <div class="oe_title">
-                        <h1><field name="label" placeholder="A screen"/></h1>
+                        <h1><field name="place_id" options="{'no_open': True}"/></h1>
                     </div>
                     <group>
                         <group string="Said">
@@ -50,6 +51,7 @@
                     <group string="Where">
                         <group>
                             <field name="element"/>
+                            <field name="label"/>
                             <field name="field"/>
                             <field name="within_label" invisible="not within_label"/>
                             <field name="within" invisible="not within"/>
@@ -61,6 +63,7 @@
                             <field name="record" invisible="not record"/>
                             <field name="screen"/>
                             <field name="menu"/>
+                            <field name="place"/>
                         </group>
                     </group>
                     <group string="Answer" invisible="state == 'received'">
@@ -84,8 +87,8 @@
                 <field name="blocking"/>
                 <templates>
                     <t t-name="card">
-                        <field name="label" class="fw-bold"/>
-                        <field name="place" class="text-muted small"/>
+                        <field name="place_id" class="fw-bold"/>
+                        <field name="time" class="text-muted small"/>
                         <field name="text"/>
                         <footer>
                             <field name="author_id" widget="many2one_avatar_user"/>
@@ -102,10 +105,12 @@
         <field name="model">screen.remark</field>
         <field name="arch" type="xml">
             <search>
+                <field name="place_id"/>
                 <field name="place"/>
                 <field name="label"/>
                 <field name="text"/>
                 <field name="author_id"/>
+                <filter name="to_deal_with" string="To deal with" domain="[('state', 'in', ('received', 'seen'))]"/>
                 <filter name="to_read" string="To read" domain="[('state', '=', 'received')]"/>
                 <filter name="read" string="Read" domain="[('state', '=', 'seen')]"/>
                 <filter name="done" string="Dealt with" domain="[('state', '=', 'done')]"/>
@@ -120,7 +125,7 @@
                 <separator/>
                 <filter name="mine_to_answer" string="Seen by me, to answer" domain="[('seen_by', '=', uid), ('state', '=', 'seen')]"/>
                 <group>
-                    <filter name="group_place" string="Place" context="{'group_by': 'place'}"/>
+                    <filter name="group_place" string="Place" context="{'group_by': 'place_id'}"/>
                     <filter name="group_record_type" string="Kind of record" context="{'group_by': 'record_type'}"/>
                     <filter name="group_kind" string="Kind" context="{'group_by': 'kind'}"/>
                     <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
@@ -152,10 +157,10 @@
         <field name="name">Remarks</field>
         <field name="res_model">screen.remark</field>
         <field name="view_mode">list,kanban,form</field>
-        <field name="context">{'search_default_group_place': 1}</field>
+        <field name="context">{'search_default_to_deal_with': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">No remark yet</p>
-            <p>People point at what troubles them on a screen with the button Remark, at the top. Their remarks come here, grouped by the place they point at.</p>
+            <p>People point at what troubles them on a screen with the button Remark, at the top. Their remarks come here, newest first, each with the place it points at, when it was sent and where it stands.</p>
         </field>
     </record>
 

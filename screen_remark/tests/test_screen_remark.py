@@ -212,3 +212,117 @@ class TestScreenRemark(TransactionCase):
         self.assertFalse(self.make(self.worker, label=False, field="nothing.here").label)
         in_dialog = self.make(self.worker, label=False, field="name", dialog="Split the lot")
         self.assertFalse(in_dialog.label)  # the fields of a dialog are not the screen's
+
+    def test_two_remarks_at_one_place_share_it_whatever_their_language(self):
+        english = self.make(self.worker, label="Email")
+        french = self.make(self.other, label="Courriel")
+        self.assertTrue(english.place_id)
+        self.assertEqual(english.place_id, french.place_id)
+        self.assertEqual(english.place_id.key, english.place)
+        # the whole screen is said by its names, not by its title as each author read it
+        bare = {"element": "screen", "field": False}
+        lots = self.make(self.worker, **bare, label="Contacts")
+        contacts = self.make(self.other, **bare, label="Carnet d'adresses")
+        self.assertEqual(lots.place_id, contacts.place_id)
+        self.assertEqual(lots.place, "res.partner / form")
+        elsewhere = self.make(self.worker, field="name", label="Name")
+        self.assertNotEqual(elsewhere.place_id, english.place_id)
+
+    def test_a_place_is_named_in_the_language_of_its_reader(self):
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.env["ir.module.module"]._load_module_terms(["base"], ["fr_FR"])
+        place = self.make(self.worker, label="Email").place_id
+        name = place.with_user(self.reader).with_context(lang="en_US").display_name
+        contacts = self.env["res.partner"].fields_get(["child_ids"], ["string"])["child_ids"]["string"]
+        self.assertEqual(name, f"Contact (Form) \u203a {contacts} \u203a Email")  # the path, then the field
+        french = place.with_user(self.reader).with_context(lang="fr_FR").display_name
+        model = self.env["ir.model"].with_context(lang="fr_FR")._get("res.partner").name
+        self.assertTrue(french.startswith(f"{model} (Formulaire) \u203a "), french)
+        self.assertNotEqual(french, name)
+        # the field is said as Odoo says it to the reader, whatever its author read
+        again = self.make(self.other, label="Courriel").place_id.with_context(lang="en_US")
+        self.assertEqual(again.display_name, name)
+
+    def test_a_screen_drawn_by_a_suite_is_named_by_its_action(self):
+        action = self.env["ir.actions.client"].create({"name": "Workshop", "tag": "suite_workshop"})
+        by_tag = {"record_type": False, "view": "client", "field": False, "element": "button", "label": "Weigh"}
+        self.assertEqual(
+            self.make(self.worker, **by_tag, screen="suite_workshop").place_id.display_name, "Workshop \u203a Weigh"
+        )
+        by_number = self.make(self.worker, **by_tag, screen=f"action-{action.id}")
+        self.assertEqual(by_number.place_id.display_name, "Workshop \u203a Weigh")
+        whole = self.make(self.worker, **{**by_tag, "element": "screen", "label": "Atelier"}, screen="suite_workshop")
+        self.assertEqual(whole.place_id.display_name, "Workshop")
+        partners = self.env.ref("base.action_partner_form")
+        by_id = self.make(self.worker, **by_tag, screen="base.action_partner_form", within_label="Queue")
+        self.assertEqual(by_id.place_id.display_name, f"{partners.name} \u203a Queue \u203a Weigh")
+
+    def test_a_screen_that_cannot_be_found_is_named_by_its_names(self):
+        gone = {"view": "client", "field": False, "element": "button", "label": "Weigh"}
+        cases = {
+            "pdp_frontend.action_pdp_frontend_workspace": "pdp_frontend.action_pdp_frontend_workspace \u203a Weigh",
+            "action-999999": "action-999999 \u203a Weigh",
+            "base.res_partner_1": "base.res_partner_1 \u203a Weigh",  # not an action
+        }
+        for screen, name in cases.items():
+            self.assertEqual(
+                self.make(self.worker, **gone, screen=screen, record_type=False).place_id.display_name, name
+            )
+        uninstalled = self.make(self.worker, screen=False, record_type="pdp.lot", field="weight", label="Weight")
+        self.assertEqual(uninstalled.place_id.display_name, "pdp.lot \u203a Weight")
+        bare = self.make(self.worker, screen=False, record_type=False, view=False, field=False, label=False)
+        self.assertFalse(bare.place_id)
+
+    def test_an_author_without_the_role_still_makes_a_remark(self):
+        remark = self.make(self.worker, field="phone", label="Phone")
+        self.assertTrue(remark.place_id)
+        self.assertEqual(self.Remark.with_user(self.worker).mine()[0]["id"], remark.id)
+        Places = self.env["screen.remark.place"]
+        with self.assertRaises(AccessError):
+            Places.with_user(self.worker).search([])
+        for user in (self.worker, self.reader):
+            with self.assertRaises(AccessError):
+                remark.place_id.with_user(user).write({"key": "changed"})
+            with self.assertRaises(AccessError):
+                Places.with_user(user).create({"key": "made by hand"})
+        self.assertIn(remark.place_id, Places.with_user(self.reader).search([]))
+
+    def test_a_place_is_found_by_what_its_name_says(self):
+        email = self.make(self.worker, label="Email")
+        weigh = self.make(
+            self.worker, screen="suite_workshop", record_type=False, view="client", field=False, label="Weigh"
+        )
+        Remarks = self.Remark.with_user(self.reader)
+        self.assertIn(email, Remarks.search([("place_id", "ilike", "child_ids")]))
+        self.assertIn(weigh, Remarks.search([("place_id", "ilike", "weigh")]))
+        self.assertNotIn(email, Remarks.search([("place_id", "ilike", "weigh")]))
+        self.assertIn(
+            self.make(self.worker, field="phone", label=False), Remarks.search([("place_id", "ilike", "Contact")])
+        )
+
+    def test_a_place_no_remark_points_at_is_forgotten(self):
+        old = self.make(self.worker, field="phone", label="Phone")
+        kept = self.make(self.worker)
+        place = old.place_id
+        old.with_user(self.reader).action_done(answer="ok")
+        old.sudo().write({"done_at": fields.Datetime.now() - timedelta(days=400)})
+        self.assertEqual(self.Remark._purge_done(), 1)
+        self.assertFalse(place.exists())
+        self.assertTrue(kept.place_id.exists())
+
+    def test_the_remarks_made_before_there_were_places_get_theirs(self):
+        first = self.make(self.worker, element="screen", field=False, label="Contacts")
+        second = self.make(self.other, element="screen", field=False, label="Carnet d'adresses")
+        # as an older rule left them: the title in the place, and no place yet
+        for remark in first | second:
+            self.env.cr.execute(
+                "UPDATE screen_remark SET place = %s, place_id = NULL WHERE id = %s",
+                [f"res.partner / form / {remark.label}", remark.id],
+            )
+        self.env["screen.remark.place"].sudo().search([("remark_ids", "=", False)]).unlink()
+        self.env.invalidate_all()
+        self.Remark._place_all()
+        self.assertEqual((first.place, second.place), ("res.partner / form", "res.partner / form"))
+        self.assertTrue(first.place_id)
+        self.assertEqual(first.place_id, second.place_id)
+        self.assertEqual(first.place_id.label, "Contacts")  # the oldest remark's
