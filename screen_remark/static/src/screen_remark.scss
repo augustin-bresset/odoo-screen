@@ -77,6 +77,37 @@ body.o_screen_remark_on {
     }
 }
 
+// "Go there": the thing a remark points at, and where in it the click was
+.o_screen_remark_spot {
+    .o_screen_remark_spot_close {
+        pointer-events: auto;
+        padding: 0 2px;
+        line-height: 1;
+        color: inherit;
+        border: 0;
+    }
+}
+
+.o_screen_remark_dot {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: rgba($remark, 0.45); // what is under it still shows through
+    box-shadow: 0 0 0 2px $remark;
+    animation: o_screen_remark_ring 1.6s ease-out 3;
+}
+
+@keyframes o_screen_remark_ring {
+    from {
+        box-shadow: 0 0 0 2px $remark, 0 0 0 2px rgba($remark, 0.6);
+    }
+    to {
+        box-shadow: 0 0 0 2px $remark, 0 0 0 18px rgba($remark, 0);
+    }
+}
+
 .o_tag_inside .o_screen_remark_tag {
     bottom: auto;
     top: 2px;

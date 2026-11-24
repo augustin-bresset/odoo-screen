@@ -56,6 +56,8 @@
                             <field name="within_label" invisible="not within_label"/>
                             <field name="within" invisible="not within"/>
                             <field name="dialog" invisible="not dialog"/>
+                            <field name="at_x" invisible="not at_x and not at_y"/>
+                            <field name="at_y" invisible="not at_x and not at_y"/>
                         </group>
                         <group>
                             <field name="record_type"/>

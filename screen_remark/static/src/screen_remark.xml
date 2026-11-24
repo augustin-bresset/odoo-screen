@@ -18,11 +18,30 @@
                 </div>
                 <RemarkPanel t-if="this.state.panel" t-key="this.state.panel.key"/>
             </t>
+            <RemarkSpot t-if="this.state.shown and !this.state.on"/>
             <div t-if="this.state.justSent" class="o_screen_remark_sent" role="status">Sent. The answer will be in My remarks.</div>
             <button t-if="this.local.floating and !this.state.on" type="button"
                     class="btn btn-primary o_screen_remark_float" t-on-click="() => this.remarks.start()">
                 <i class="oi me-1" data-icon="my_location" aria-hidden="true"/>Remark
             </button>
+        </div>
+    </t>
+
+    <t t-name="screen_remark.Spot">
+        <div t-if="this.shown.zone" class="o_screen_remark_outline o_screen_remark_spot" t-ref="this.box" style="display: none">
+            <div class="o_screen_remark_tag">
+                <span class="o_screen_remark_tag_label" t-if="this.shown.label" t-out="this.shown.label"/>
+                <span class="o_screen_remark_tag_kind" t-out="this.shown.kind"/>
+                <button type="button" class="btn btn-sm o_screen_remark_spot_close" title="Close" aria-label="Close"
+                        t-on-click="() => this.close()">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div t-if="this.shown.dot" class="o_screen_remark_dot" t-ref="this.dot"/>
+        </div>
+        <div t-if="this.shown.note" class="o_screen_remark_band o_screen_remark_spot_note" role="status">
+            <span t-out="this.shown.note"/>
+            <button type="button" class="btn btn-sm btn-light" t-on-click="() => this.close()">Close</button>
         </div>
     </t>
 

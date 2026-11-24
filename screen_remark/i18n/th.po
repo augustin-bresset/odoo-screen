@@ -749,3 +749,37 @@ msgstr "แท็บ"
 #: code:addons/screen_remark/static/src/words.js:0
 msgid "zone"
 msgstr "ส่วน"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__at_x
+msgid "Clicked across"
+msgstr "ตำแหน่งที่คลิกตามแนวนอน"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__at_y
+msgid "Clicked down"
+msgstr "ตำแหน่งที่คลิกตามแนวตั้ง"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Close"
+msgstr "ปิด"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_service.js:0
+msgid "This was pointed at in the dialog %(dialog)s: open it to see where."
+msgstr "จุดนี้ถูกชี้ไว้ในหน้าต่าง %(dialog)s: เปิดหน้าต่างนั้นเพื่อดูตำแหน่ง"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_service.js:0
+msgid "%(what)s is not on this screen now: it may show only in some cases."
+msgstr "ตอนนี้ไม่พบ %(what)s บนหน้าจอนี้: อาจแสดงเฉพาะในบางกรณี"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_service.js:0
+msgid "Which one was pointed at is not kept: here is where they are."
+msgstr "ไม่ได้เก็บไว้ว่าชี้ที่รายการใด: นี่คือตำแหน่งของรายการเหล่านั้น"

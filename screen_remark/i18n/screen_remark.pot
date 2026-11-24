@@ -747,3 +747,37 @@ msgstr ""
 #: code:addons/screen_remark/static/src/words.js:0
 msgid "zone"
 msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__at_x
+msgid "Clicked across"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__at_y
+msgid "Clicked down"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_service.js:0
+msgid "This was pointed at in the dialog %(dialog)s: open it to see where."
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_service.js:0
+msgid "%(what)s is not on this screen now: it may show only in some cases."
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_service.js:0
+msgid "Which one was pointed at is not kept: here is where they are."
+msgstr ""

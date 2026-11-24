@@ -52,10 +52,9 @@ export class RemarkSystray extends Component {
         }
     }
 
+    /** The screen of the remark, and on it the thing it points at. */
     go(remark) {
-        if (remark.url) {
-            window.location.assign(remark.url);
-        }
+        this.remarks.goTo({ ...remark.spot, url: remark.url });
     }
 }
 

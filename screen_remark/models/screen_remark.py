@@ -31,6 +31,8 @@ SENT = (
     "dialog",
     "within",
     "within_label",
+    "at_x",
+    "at_y",
     "url",
 )
 NAMES = ("screen", "menu", "record_type", "field", "within")  # identifiers of Odoo, or paths of them
@@ -49,6 +51,7 @@ VIEWS = {
     "hierarchy",
     "client",
 }
+AT = ("at_x", "at_y")  # where in the thing it was clicked, as a fraction of its width and of its height
 CUT = {"text": 2000, "label": 120, "dialog": 120, "within_label": 200, "url": 500}
 ELEMENTS = [
     ("field", "Field"),
@@ -109,6 +112,9 @@ class ScreenRemark(models.Model):
     # What is around the thing pointed at, outermost first: `tab:pieces,field:line_ids`, and as the author read it.
     within = fields.Char("Inside (names)", readonly=True)
     within_label = fields.Char("Inside", readonly=True)
+    # where in the thing the click was, from its left and its top: 0.5 is the middle (empty: not kept)
+    at_x = fields.Float("Clicked across", digits=(4, 3), readonly=True)
+    at_y = fields.Float("Clicked down", digits=(4, 3), readonly=True)
     url = fields.Char("Address", readonly=True)
     # The place by names, the key remarks are found together by; `place_id` says it to the reader.
     place = fields.Char("Place (names)", compute="_compute_place", store=True, index=True)
@@ -155,6 +161,9 @@ class ScreenRemark(models.Model):
             elif key == "element":
                 if value in dict(ELEMENTS):
                     kept[key] = value
+            elif key in AT:
+                if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1:
+                    kept[key] = round(float(value), 3)
             elif key in NAMES:
                 if isinstance(value, str) and NAME.match(value):
                     kept[key] = value
@@ -286,12 +295,21 @@ class ScreenRemark(models.Model):
             "context": {"default_remark_ids": self.ids, "default_kind": self[:1].kind},
         }
 
+    def _spot(self):
+        """What the page needs to show where the remark points: the address, and the thing by its names."""
+        self.ensure_one()
+        spot = {m: self[m] or False for m in ("url", "element", "field", "label", "within", "within_label", "dialog")}
+        # an empty fraction reads 0: both at 0 is a remark made before the click was kept
+        if self.at_x or self.at_y:
+            spot.update(at_x=self.at_x, at_y=self.at_y)
+        return spot
+
     def action_go(self):
-        """Open the screen the remark was made on."""
+        """Open the screen the remark was made on, the thing pointed at shown on it."""
         self.ensure_one()
         if not self.url:
             raise UserError(_("This remark does not say the address of its screen."))
-        return {"type": "ir.actions.act_url", "url": self.url, "target": "self"}
+        return {"type": "ir.actions.client", "tag": "screen_remark.go", "params": self._spot()}
 
     # --- What the page asks ---------------------------------------------------
 
@@ -312,6 +330,7 @@ class ScreenRemark(models.Model):
                 "screen": r.screen,
                 "record": r.record or False,
                 "url": r.url,
+                "spot": r._spot(),
                 "text": r.text,
                 "blocking": r.blocking,
                 "state": r.state,

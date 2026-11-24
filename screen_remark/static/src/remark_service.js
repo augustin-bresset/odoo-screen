@@ -4,11 +4,50 @@
  * and how many answers wait. Sending and reading go through here.
  */
 
+import { _t } from "@web/core/l10n/translation";
+import { findSpot, openTabOf } from "./find";
 import { browser, registry, SCREEN_SHOWN, sharedState, shownNow } from "./odoo";
 import { placeOf } from "./place";
-import { worded } from "./words";
+import { ELEMENT_WORDS, worded } from "./words";
 
 const ASK_EVERY = 10 * 60 * 1000; // how often the count of answers is asked again
+
+// "Go there": what to show, kept while the screen is opened again (the page is loaded anew).
+const GO = "screen_remark:go";
+const LOOK_EVERY = 150; // ms between two looks for the thing, while the screen is drawn
+const SETTLE = 1500; // ms after which a thing found with something else around it is shown all the same
+const GIVE_UP = 5000; // ms after which the thing is said not to be there
+const UNLOADED = 3000; // ms after which the thing is looked for, if the screen never says it is drawn
+
+function here() {
+    return window.location.pathname + window.location.search;
+}
+
+/** What "Go there" left to show on this screen, once: `{url, element, field, label, within, dialog, at_x, at_y}`. */
+function leftToShow() {
+    try {
+        const spot = JSON.parse(browser.sessionStorage.getItem(GO) || "null");
+        browser.sessionStorage.removeItem(GO);
+        return spot && typeof spot === "object" && spot.element ? spot : null;
+    } catch {
+        return null; // nothing kept in this tab: the screen opens, without its spot
+    }
+}
+
+/** The note said with a spot: why it is not shown, or what it does not tell. */
+function noteOf(spot, found) {
+    if (spot.dialog) {
+        return _t("This was pointed at in the dialog %(dialog)s: open it to see where.", { dialog: spot.dialog });
+    }
+    if (!found) {
+        const what = spot.label || ELEMENT_WORDS[spot.element] || "";
+        return _t("%(what)s is not on this screen now: it may show only in some cases.", { what });
+    }
+    if (found.many) {
+        return _t("Which one was pointed at is not kept: here is where they are.");
+    }
+    return null;
+}
 
 export const screenRemarkService = {
     dependencies: ["orm", "action", "menu"],
@@ -18,6 +57,7 @@ export const screenRemarkService = {
             zone: null, // what is pointed at: {el, also, element, name, label, within}
             armed: false, // by touch: the zone is chosen, the panel not open yet
             panel: null, // {place, screenName, key} while the panel is open
+            shown: null, // what "Go there" shows: {spot, zone, dot, label, kind, note, where}
             unread: 0,
             justSent: false,
         });
@@ -28,10 +68,73 @@ export const screenRemarkService = {
             state.panel = null;
         }
 
+        /** Show where `spot` points, as it was found (null: not found). */
+        function show(spot, found) {
+            const zone = found ? worded(found.zone) : null;
+            if (zone) {
+                const r = zone.el.getBoundingClientRect();
+                if (r.bottom < 0 || r.top > window.innerHeight || r.right < 0 || r.left > window.innerWidth) {
+                    zone.el.scrollIntoView({ block: "center", inline: "nearest" });
+                }
+            }
+            // a column is shown by its header, a line is not kept: the point would be beside the click
+            const clicked = found && !found.many && spot.element !== "column" && (spot.at_x || spot.at_y);
+            state.shown = {
+                spot,
+                zone,
+                dot: clicked ? { x: spot.at_x, y: spot.at_y } : null,
+                label: zone?.label || spot.label || null,
+                kind: ELEMENT_WORDS[spot.element] || "",
+                note: noteOf(spot, found),
+                where: here(),
+            };
+        }
+
+        /** Look for the thing `spot` points at, while the screen is drawn: the tab it is in opened first. */
+        function seek(spot) {
+            const began = Date.now();
+            const opened = new Set();
+            let best = null;
+            const look = () => {
+                if (state.on) {
+                    return; // a remark is being made: the spot would be in the way
+                }
+                if (spot.dialog) {
+                    return show(spot, null);
+                }
+                if (openTabOf(spot, opened)) {
+                    return browser.setTimeout(look, LOOK_EVERY);
+                }
+                const found = findSpot(spot);
+                if (found?.exact) {
+                    return show(spot, found);
+                }
+                best = found || best;
+                if (Date.now() - began >= (best ? SETTLE : GIVE_UP)) {
+                    return show(spot, best);
+                }
+                browser.setTimeout(look, LOOK_EVERY);
+            };
+            look();
+        }
+
+        let pending = leftToShow();
+        function seekPending() {
+            if (pending) {
+                const spot = pending;
+                pending = null;
+                seek(spot);
+            }
+        }
+        if (pending) {
+            browser.setTimeout(seekPending, UNLOADED);
+        }
+
         const remarks = {
             state,
             start() {
                 clear();
+                state.shown = null;
                 state.justSent = false;
                 state.on = true;
             },
@@ -83,18 +186,49 @@ export const screenRemarkService = {
             read(ids) {
                 return ids.length ? orm.call("screen.remark", "action_read", [ids]) : Promise.resolve(true);
             },
+            /** Open the screen of a remark, and show on it where the remark points (its `spot`, see `_spot`). */
+            goTo(spot) {
+                if (!spot?.url) {
+                    return;
+                }
+                try {
+                    browser.sessionStorage.setItem(GO, JSON.stringify(spot));
+                } catch {
+                    // the screen opens all the same, without its spot
+                }
+                window.location.assign(spot.url);
+            },
+            /** The thing shown, found again: the screen drew it anew. */
+            findAgain() {
+                const found = state.shown && findSpot(state.shown.spot);
+                if (found) {
+                    state.shown.zone = worded(found.zone);
+                }
+            },
+            hide() {
+                state.shown = null;
+            },
         };
 
         remarks.count();
         browser.setInterval(() => remarks.count(), ASK_EVERY);
-        // A change of screen ends the mode: what was pointed at is gone.
+        // A change of screen ends the mode, and what "Go there" shows: what was pointed at is gone.
         env.bus.addEventListener(SCREEN_SHOWN, () => {
             if (state.on && !state.panel) {
                 remarks.stop();
             }
+            if (state.shown && state.shown.where !== here()) {
+                state.shown = null;
+            }
+            seekPending();
         });
         return remarks;
     },
 };
 
 registry.category("services").add("screen_remark", screenRemarkService);
+
+// "Go there" on the screen of those who answer: the server gives the spot of the remark.
+registry.category("actions").add("screen_remark.go", (env, action) => {
+    env.services.screen_remark.goTo(action.params);
+});

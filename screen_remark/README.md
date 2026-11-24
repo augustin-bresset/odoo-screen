@@ -20,6 +20,8 @@ reads the remarks and answers them.
   **Send**.
 - The small arrow next to **Remark** opens **My remarks**: what you sent,
   whether it was read, and the answer. A count says when answers wait.
+  **Go there** opens the screen of a remark with the thing outlined (see
+  below).
 - While a dialog covers the page, or on a screen shown full, the button
   floats at the bottom right.
 - By touch: a first tap shows what would be pointed at; tap **Remark
@@ -45,6 +47,18 @@ label Odoo does not know (a button, a zone) are said as the first author
 read them. The names the place is kept by (`res.partner / form /
 child_ids.email`) are in the column **Place (names)**, hidden by default.
 
+**Go there** opens the screen of the remark and outlines the thing it
+points at, found again by its names; the tab it is in is opened, and the
+page scrolls to it. A point shows where the click was in it, on a thing
+large enough to need one (a screen, a zone, a long field); a column is
+outlined by its header, without a point. When the thing cannot be shown, a
+note at the top says why: it was in a dialog (a dialog cannot be opened
+again; its title is given), it is not on the screen now (it may show only
+in some cases), or it is one of many (a line, a card: which one is not
+kept, so the list or the board is outlined). A thing without a name is
+found again by its label, so only on a screen in its author's language.
+The page stays usable; `Escape` or the cross takes the outline away.
+
 Nobody can change or delete what someone said. A remark is signed: its
 author must find the answer.
 
@@ -53,7 +67,9 @@ author must find the answer.
 Where it was pointed, by the names Odoo gives (the action, the model, the
 record of a form, the view, the field or button, its label, the dialog),
 what is around it in the page (the tab, the list of a form, the group, a
-zone a suite named), the author's words, whether it stops them, the
+zone a suite named), where in the thing the click was (as a share of its
+width and of its height, never a position on the screen, which changes
+with every screen), the author's words, whether it stops them, the
 author's groups, and when. The sentence the author reads says the same:
 "The column Amount, in Pieces, on Lots".
 

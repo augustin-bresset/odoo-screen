@@ -15,6 +15,14 @@ const MAX_URL = 500;
 const NAME = /^[A-Za-z0-9_.:-]+$/; // what the server keeps of a name; a comma parts two of them
 export const AROUND = " \u203a "; // between the labels of what is around a thing, outermost first
 
+/** What is around a thing, by name for the keeper: `tab:lines,field:line_ids`; what has no name is left out. */
+export function namesOf(within) {
+    return (within || [])
+        .filter((a) => a.name && NAME.test(a.name))
+        .map((a) => `${a.kind}:${a.name}`)
+        .join(",");
+}
+
 /** The place of `zone` on the screen `shown` (see `shownNow`), at the address `url`. */
 export function placeOf(shown, zone, url = window.location.pathname + window.location.search) {
     const place = {};
@@ -61,9 +69,14 @@ export function placeOf(shown, zone, url = window.location.pathname + window.loc
         }
         // What is around it: by name for the keeper (`tab:lines,field:line_ids`), by label for the person.
         const around = zone.within || [];
-        const names = around.filter((a) => a.name && NAME.test(a.name)).map((a) => `${a.kind}:${a.name}`);
-        if (names.length) {
-            place.within = names.join(",");
+        const names = namesOf(around);
+        if (names) {
+            place.within = names;
+        }
+        if (zone.at) {
+            // where in the thing the click was: "Go there" puts a point there
+            place.at_x = zone.at.x;
+            place.at_y = zone.at.y;
         }
         const labels = around.map((a) => a.label).filter(Boolean);
         if (labels.length) {

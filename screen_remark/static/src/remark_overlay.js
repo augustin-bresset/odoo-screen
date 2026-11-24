@@ -16,6 +16,7 @@ import {
     useSharedState,
 } from "./odoo";
 import { RemarkPanel } from "./remark_panel";
+import { RemarkSpot } from "./remark_spot";
 import { ELEMENT_WORDS } from "./words";
 import { forget, OWN, rectOf, zoneAt } from "./zone";
 
@@ -24,7 +25,7 @@ const POINTER_EVENTS = ["pointerdown", "mousedown", "mouseup", "click", "dblclic
 
 export class RemarkOverlay extends Component {
     static template = "screen_remark.Overlay";
-    static components = { RemarkPanel };
+    static components = { RemarkPanel, RemarkSpot };
 
     setup() {
         this.remarks = useService("screen_remark");

@@ -24,7 +24,7 @@ export const OWN = ".o_screen_remark";
 const FIELD = ".o_field_widget[name]";
 const CELL = "th[data-name], .o_list_renderer td[name]";
 const BARE_BUTTON = "button, a[role=button], [role=button]";
-const BARE = `${BARE_BUTTON}, input, select, textarea, [data-label]`;
+export const BARE = `${BARE_BUTTON}, input, select, textarea, [data-label]`;
 const INPUTS = "input, select, textarea";
 const NAVBAR = ".o_main_navbar";
 // The screens Odoo draws itself: there a label is tied to its field, never looked for beside it.
@@ -36,7 +36,7 @@ const STANDARD_VIEW = ".o_view_controller";
  * their text: a breadcrumb, the header of a group, a card hold values.
  * `whole`: nothing inside is said but the part itself.
  */
-const PARTS = [
+export const PARTS = [
     { name: "web.search", selector: ".o_searchview", whole: true },
     { name: "web.search_panel", selector: ".o_search_panel", whole: true },
     { name: "web.user_menu", selector: ".o_user_menu", whole: true },
@@ -58,7 +58,7 @@ const WHOLE = PARTS.filter((part) => part.whole)
 // The parts that say something more about a field, a button or a column found inside them.
 const PARTS_AROUND = ["web.card", "web.navbar", "web.pager"];
 const SAID_WITH_PART = ["field", "button", "column"];
-const SECTION = ".o_horizontal_separator"; // the title of a group of a form: written in the view, never a value
+export const SECTION = ".o_horizontal_separator"; // the title of a group of a form: written in the view, never a value
 
 const MAX_LABEL = 120;
 // What may be the label of a control drawn without one: label-like elements only, never a cell or a value.
@@ -479,7 +479,8 @@ function around(found) {
     return within;
 }
 
-function thingAt(under) {
+/** The thing a person points at when the pointer is on `under`, with what is around it; null if none. */
+export function thingAt(under) {
     for (let node = holderOf(under) || under; node && node.matches; node = node.parentElement) {
         const found = recognise(node);
         if (found) {
@@ -545,10 +546,20 @@ export function rectOf(zone) {
     return { ...box, width: box.right - box.left, height: box.bottom - box.top };
 }
 
+/** Where (x, y) is in the rectangle of a zone, from its left and its top: `{x, y}`, each from 0 to 1. */
+function share(zone, x, y) {
+    const r = rectOf(zone);
+    if (!r.width || !r.height) {
+        return null;
+    }
+    const part = (value, from, size) => Math.round(Math.min(1, Math.max(0, (value - from) / size)) * 1000) / 1000;
+    return { x: part(x, r.left, r.width), y: part(y, r.top, r.height) };
+}
+
 /**
- * The zone under (x, y): `{el, also, element, name, label, within}`, or null.
- * `el` is the thing, `also` its label when it is drawn apart, `within` what
- * is around it, outermost first.
+ * The zone under (x, y): `{el, also, element, name, label, within, at}`, or
+ * null. `el` is the thing, `also` its label when it is drawn apart, `within`
+ * what is around it, outermost first, `at` where (x, y) is in it.
  *
  * Looks through what is stacked above the content (an overlay, a
  * transparent layer); stops on the module's own elements.
@@ -562,7 +573,8 @@ export function zoneAt(x, y) {
         if (found) {
             // only a part of the screen was met: a button the pointer goes through may stand there
             const coarse = found.element === "screen" || found.element === "zone";
-            return (coarse && buttonUnder(x, y, found.el)) || found;
+            const zone = (coarse && buttonUnder(x, y, found.el)) || found;
+            return { ...zone, at: share(zone, x, y) };
         }
     }
     return null;

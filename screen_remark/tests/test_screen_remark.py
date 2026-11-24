@@ -88,6 +88,29 @@ class TestScreenRemark(TransactionCase):
         self.assertFalse(dropped.within)
         self.assertEqual(len(dropped.within_label), 200)
 
+    def test_where_the_click_was_is_kept_as_a_share_of_the_thing(self):
+        remark = self.make(self.worker, at_x=0.25, at_y=0.6666)
+        self.assertEqual((remark.at_x, remark.at_y), (0.25, 0.667))
+        self.assertEqual(remark.place, "res.partner / form / child_ids.email")  # the click is not the place
+        for wrong in (1.5, -0.1, True, "0.5"):
+            self.assertFalse(self.make(self.worker, at_x=wrong).at_x, wrong)
+        self.assertEqual(self.make(self.worker, at_x=1, at_y=0).at_x, 1)
+
+    def test_go_there_shows_the_thing_on_its_screen(self):
+        remark = self.make(self.worker, at_x=0.25, at_y=0.5, within="tab:contacts,field:child_ids")
+        action = remark.with_user(self.reader).action_go()
+        self.assertEqual((action["type"], action["tag"]), ("ir.actions.client", "screen_remark.go"))
+        spot = action["params"]
+        self.assertEqual(spot["url"], PLACE["url"])
+        self.assertEqual((spot["element"], spot["field"], spot["label"]), ("field", "child_ids.email", "Email"))
+        self.assertEqual(spot["within"], "tab:contacts,field:child_ids")
+        self.assertEqual((spot["at_x"], spot["at_y"]), (0.25, 0.5))
+        self.assertEqual(self.Remark.with_user(self.worker).mine()[0]["spot"], spot)
+        # a remark made before the click was kept: no point, the thing only
+        self.assertNotIn("at_x", self.make(self.worker)._spot())
+        with self.assertRaises(UserError):
+            self.make(self.worker, url=False).with_user(self.reader).action_go()
+
     def test_a_thing_without_a_name_is_placed_by_what_is_around_it(self):
         bare = {"screen": "suite.action_workshop", "record_type": False, "view": "client", "element": "button"}
         in_zone = self.make(self.worker, **bare, field=False, label="Take the next", within="zone:workshop.queue")
