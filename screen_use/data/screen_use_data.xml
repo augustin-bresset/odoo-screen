@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Nothing is counted until this is True: say first what is kept to those who work. -->
+        <record id="param_enabled" model="ir.config_parameter">
+            <field name="key">screen_use.enabled</field>
+            <field name="value">False</field>
+        </record>
+        <!-- Minutes without a gesture after which the next one follows nothing. -->
+        <record id="param_pause_minutes" model="ir.config_parameter">
+            <field name="key">screen_use.pause_minutes</field>
+            <field name="value">30</field>
+        </record>
+        <!-- Days kept day by day; older ones are summed by month. -->
+        <record id="param_keep_days" model="ir.config_parameter">
+            <field name="key">screen_use.keep_days</field>
+            <field name="value">180</field>
+        </record>
+        <!-- Months the sums are kept; 0 keeps them. -->
+        <record id="param_keep_months" model="ir.config_parameter">
+            <field name="key">screen_use.keep_months</field>
+            <field name="value">0</field>
+        </record>
+
+        <record id="cron_sum_old" model="ir.cron">
+            <field name="name">Screen use: sum the old days by month</field>
+            <field name="model_id" ref="model_screen_use_count"/>
+            <field name="state">code</field>
+            <field name="code">model._sum_old()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+    </data>
+</odoo>
