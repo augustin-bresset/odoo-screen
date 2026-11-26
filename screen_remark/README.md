@@ -84,7 +84,7 @@ minute from one person (`screen_remark.per_minute`).
 Remarks dealt with are deleted after 365 days
 (`screen_remark.keep_done_days`, 0 keeps them).
 
-To read them outside Odoo, bone's `odoo/remarks.sql` exports them.
+To read them outside Odoo, `bone odoo query remarks` gives the read-only export.
 
 ## Screens a suite draws itself
 

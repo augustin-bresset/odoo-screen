@@ -129,7 +129,7 @@ groupings (screen, window, gesture, the gesture before, profile, day,
 month). A profile is named by the groups given by hand to the first person
 counted in it. Nobody else sees the menu nor reads the counts.
 
-bone reads them through a read-only export (in bone, `odoo/use.sql`).
+bone reads them through a read-only export (`bone odoo query use`).
 
 ## Tests
 
