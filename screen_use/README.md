@@ -38,12 +38,12 @@ On the model the screen calls, name each method a person triggers, with the
 window it is made in:
 
 ```python
-class PcsTransaction(models.Model):
-    _inherit = "pcs.transaction"
+class LotMovement(models.Model):
+    _inherit = "lot.movement"
 
     _screen_use = {
-        "scan": "pcs_frontend.action_pcs_scan",
-        "qc_exit": "pcs_frontend.action_pcs_scan/qc",
+        "scan": "workshop.action_scan",
+        "check_out": "workshop.action_scan/check",
     }
 ```
 
