@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_screen_use" model="ir.module.category">
+        <field name="name">Screen use</field>
+        <field name="sequence">92</field>
+    </record>
+
+    <!-- The user form offers one choice per privilege: none, or reading the counts. -->
+    <record id="privilege_screen_use" model="res.groups.privilege">
+        <field name="name">Screen use</field>
+        <field name="sequence">92</field>
+        <field name="category_id" ref="module_category_screen_use"/>
+    </record>
+
+    <!-- Those who read the counts. Implied by no other group, not even the administrators':
+         a profile held by one person names that person, so it is given to someone. -->
+    <record id="group_use_reader" model="res.groups">
+        <field name="name">Read the use of the screens</field>
+        <field name="privilege_id" ref="privilege_screen_use"/>
+    </record>
+</odoo>

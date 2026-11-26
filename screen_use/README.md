@@ -61,8 +61,8 @@ class PcsTransaction(models.Model):
 ## How it counts
 
 The page counts. It follows what it asks of the server, keeps the gestures
-and the one each follows, and hands its counts over once a minute and when
-it leaves (`/screen_use/note`). The server checks that each gesture exists
+and the one each follows, and hands its counts over once a minute, and
+when it is hidden or leaves (`/screen_use/note`). The server checks that each gesture exists
 in this database (a method declared, a public method of a model, an
 action), finds the profile of the person from their session, and adds to
 the rows of the day.
@@ -75,8 +75,9 @@ the rows of the day.
 - **It costs a request a minute per open page**, and no memory on the
   server between two requests. A page keeps at most 2 000 pairs, the
   server takes 500 at a time.
-- A page closed abruptly (a browser killed, a network lost) loses what it
-  had not handed over, a minute at most. These are counts of use, not an
+- A page that leaves hands over what it has, as far as the browser lets
+  it: a browser killed, a network lost, or a browser that drops the last
+  request of a page loses what was not handed over, a minute at most. These are counts of use, not an
   account.
 - Only what is done in the web client is counted: a script calling the
   same methods from outside is not a gesture.
@@ -88,12 +89,12 @@ the rows of the day.
 | Model | What | Grows |
 |---|---|---|
 | `screen.use.gesture` | `window`, `kind`, `model`, `name` | with the code of the suite |
-| `screen.use.profile` | `key`, `groups` | with the sets of groups people hold |
+| `screen.use.profile` | `name`, `key`, `groups` | with the sets of groups people hold |
 | `screen.use.count` | `span`, `day`, `profile_id`, `gesture_id`, `after_id`, `count`, `refused`, `days` | by at most one row per profile and pair of gestures that followed each other that day |
 
 No user, no record, no value, no instant finer than the day: the rows are
-written without their author. Only the administrators (`base.group_system`)
-read them, and nobody writes them.
+written without their author. Only those given the group *Read the use of
+the screens* read them, and nobody writes them.
 
 Each night the days older than `screen_use.keep_days` (180) are summed by
 month, once the month is whole: one row per month, profile and pair
@@ -119,8 +120,16 @@ common role before turning it on.
 
 ## Reading the counts
 
-Nothing in Odoo shows them. bone reads them through a read-only export
-(in bone, `odoo/use.sql`).
+Give the group **Read the use of the screens** (category *Screen use*) to
+those who read the counts; nobody has it by default, not even the
+administrators. They get the menu **Screen use**: a
+table of the screens by profile, a chart, and the list of the counts, with
+filters (refused, windows opened, declared gestures, buttons of Odoo) and
+groupings (screen, window, gesture, the gesture before, profile, day,
+month). A profile is named by the groups given by hand to the first person
+counted in it. Nobody else sees the menu nor reads the counts.
+
+bone reads them through a read-only export (in bone, `odoo/use.sql`).
 
 ## Tests
 

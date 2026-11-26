@@ -89,6 +89,32 @@ class TestScreenUse(Declared, TransactionCase):
         # who handed the counts over is not in the row either
         self.assertFalse(self.Count.search([]).mapped("create_uid"))
 
+    def test_the_counts_are_read_by_window_and_by_what_came_before(self):
+        self.note(self.worker, {**LOAD, "count": 1}, {**SCAN, "after": LOAD, "count": 4, "refused": 1})
+        admin = new_test_user(self.env, login="use_reader", groups="base.group_user,screen_use.group_use_reader")
+        Report = self.env["screen.use.report"].with_user(admin)
+        line = Report.search([("after_id", "!=", False)])
+        self.assertEqual(
+            (line.window, line.screen, line.after_window, line.kind, line.count, line.refused),
+            (WINDOW, WINDOW, WINDOW + "/new", "method", 4, 1),
+        )
+        by_screen = Report.formatted_read_group([], ["screen"], ["count:sum", "refused:sum"])
+        self.assertEqual([(g["screen"], g["count:sum"], g["refused:sum"]) for g in by_screen], [(WINDOW, 5, 1)])
+        self.assertIn("Role / User", line.profile_id.name)  # the groups given by hand, as Odoo names them
+        menu = self.env.ref("screen_use.menu_screen_use_root")
+        self.assertIn(menu.id, self.env["ir.ui.menu"].with_user(admin)._visible_menu_ids())
+        self.assertNotIn(menu.id, self.env["ir.ui.menu"].with_user(self.worker)._visible_menu_ids())
+        # an administrator does not read them either, until the group is given
+        settings = new_test_user(self.env, login="use_settings", groups="base.group_system")
+        self.assertNotIn(menu.id, self.env["ir.ui.menu"].with_user(settings)._visible_menu_ids())
+        from odoo.exceptions import AccessError
+
+        with self.assertRaises(AccessError):
+            self.env["screen.use.report"].with_user(settings).search([]).mapped("count")
+
+        with self.assertRaises(AccessError):
+            self.env["screen.use.report"].with_user(self.worker).search([]).mapped("count")
+
     def test_a_method_not_declared_is_not_counted(self):
         self.note(self.worker, {"kind": "method", "model": "res.partner", "name": "search_read", "count": 9})
         self.note(self.worker, {"kind": "method", "model": "no.such.model", "name": "scan", "count": 9})
@@ -177,13 +203,13 @@ class TestScreenUse(Declared, TransactionCase):
         self.assertFalse(self.env["screen.use.gesture"].search([]))
         self.assertFalse(self.env["screen.use.profile"].search([]))
 
-    def test_only_an_administrator_reads_the_counts(self):
+    def test_only_those_given_the_group_read_the_counts(self):
         self.note(self.worker, {**SCAN, "count": 1})
         from odoo.exceptions import AccessError
 
         with self.assertRaises(AccessError):
             self.Count.with_user(self.worker).search([]).mapped("count")
-        admin = new_test_user(self.env, login="use_admin", groups="base.group_system")
+        admin = new_test_user(self.env, login="use_admin", groups="base.group_user,screen_use.group_use_reader")
         self.assertEqual(self.Count.with_user(admin).search([]).count, 1)
         with self.assertRaises(AccessError):
             self.Count.with_user(admin).search([]).write({"count": 99})

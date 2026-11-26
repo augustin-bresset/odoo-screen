@@ -1,4 +1,5 @@
 id,name,model_id,group_id/id,operation,domain
-access_screen_use_gesture_system,"Gestures counted: for the administrators",screen.use.gesture,base.group_system,r,
-access_screen_use_profile_system,"Profiles counted: for the administrators",screen.use.profile,base.group_system,r,
-access_screen_use_count_system,"Counts of use: for the administrators",screen.use.count,base.group_system,r,
+access_screen_use_gesture_system,"Gestures counted: for those who read them",screen.use.gesture,group_use_reader,r,
+access_screen_use_profile_system,"Profiles counted: for those who read them",screen.use.profile,group_use_reader,r,
+access_screen_use_report_system,"Use of the screens: for those who read them",screen.use.report,group_use_reader,r,
+access_screen_use_count_system,"Counts of use: for those who read them",screen.use.count,group_use_reader,r,

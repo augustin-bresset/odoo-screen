@@ -73,3 +73,12 @@ export function sendLeaving(url, params) {
     const body = JSON.stringify({ jsonrpc: "2.0", method: "call", params });
     return navigator.sendBeacon(url, new Blob([body], { type: "application/json" }));
 }
+
+/** Call `then` each time the page stops being shown: another tab, the window reduced, the page leaving. */
+export function onHidden(then) {
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+            then();
+        }
+    });
+}

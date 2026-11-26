@@ -1,10 +1,10 @@
 /**
  * Counts the gestures of this page and which follows which, and hands the
- * counts over once a minute and when the page leaves. Nothing is kept of
+ * counts over once a minute, and when the page is hidden or leaves. Nothing is kept of
  * a gesture but its name: no record, no value, no hour.
  */
 
-import { ask, browser, followCalls, registry, SCREEN_SHOWN, sendLeaving, shownWindow } from "./odoo";
+import { ask, browser, followCalls, onHidden, registry, SCREEN_SHOWN, sendLeaving, shownWindow } from "./odoo";
 
 const HAND_OVER_EVERY = 60 * 1000;
 const MOST_KEPT = 2000; // pairs kept while the server does not answer; beyond, the counts of this page are dropped
@@ -134,12 +134,16 @@ export const screenUseService = {
                         ask("/screen_use/note", { counts: rows }).catch(() => counter.giveBack(rows));
                     }
                 }, HAND_OVER_EVERY);
-                browser.addEventListener("pagehide", () => {
+                // The page is hidden (another tab, the window reduced) or leaves:
+                // it may never come back, so it hands over what it has.
+                const handOverLeaving = () => {
                     const rows = counter.take();
-                    if (rows.length) {
-                        sendLeaving("/screen_use/note", { counts: rows });
+                    if (rows.length && !sendLeaving("/screen_use/note", { counts: rows })) {
+                        counter.giveBack(rows);
                     }
-                });
+                };
+                browser.addEventListener("pagehide", handOverLeaving);
+                onHidden(handOverLeaving);
             })
             .catch(() => {
                 early = null; // the module cannot be asked: the page works as without it

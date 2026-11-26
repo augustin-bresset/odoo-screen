@@ -24,6 +24,14 @@ def group_xmlids(user):
     return sorted(xmlid for xmlid in groups.values() if xmlid)
 
 
+def given_group_names(user):
+    """The names of the groups the person was given by hand, sorted: what an administrator reads of a profile.
+
+    Since Odoo 19, `group_ids` holds only those; the ones they imply are in `all_group_ids`.
+    """
+    return sorted(user.sudo().with_context(lang=None).group_ids.mapped("display_name"))
+
+
 def param_int(env, key, default):
     """A system parameter, as a whole number; `default` when it is not set or not a number."""
     return env["ir.config_parameter"].sudo().get_int(key, default)

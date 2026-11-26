@@ -16,7 +16,16 @@ import re
 import psycopg2
 from odoo import api, fields, models
 
-from ..odoo_api import declared_gestures, group_xmlids, has_public_method, is_action, param_int, param_true, signed_in
+from ..odoo_api import (
+    declared_gestures,
+    given_group_names,
+    group_xmlids,
+    has_public_method,
+    is_action,
+    param_int,
+    param_true,
+    signed_in,
+)
 
 NAME = re.compile(r"^[A-Za-z0-9_.:-]{1,200}$")  # an identifier of Odoo
 MOST_ROWS = 500  # the pairs one page may hand over at once
@@ -49,8 +58,9 @@ class ScreenUseGesture(models.Model):
 class ScreenUseProfile(models.Model):
     _name = "screen.use.profile"
     _description = "Set of groups the people counted together hold"
-    _rec_name = "key"
+    _rec_name = "name"
 
+    name = fields.Char(readonly=True)  # the groups given by hand to the first person counted in it
     key = fields.Char(required=True, readonly=True)
     groups = fields.Text(readonly=True)
 
@@ -61,7 +71,8 @@ class ScreenUseProfile(models.Model):
         """The profile of a person: found, or made, from the groups they hold."""
         groups = "\n".join(group_xmlids(user))
         key = hashlib.sha256(groups.encode()).hexdigest()[:32]
-        return self.search([("key", "=", key)], limit=1) or self._made({"key": key, "groups": groups})
+        found = self.search([("key", "=", key)], limit=1)
+        return found or self._made({"key": key, "groups": groups, "name": ", ".join(given_group_names(user))})
 
     def _made(self, values):
         """A row made, or empty when another page made it at the same instant: it is found the next time."""
@@ -240,3 +251,36 @@ class ScreenUseCount(models.Model):
             """
         )
         self.env.invalidate_all()
+
+
+class ScreenUseReport(models.Model):
+    _name = "screen.use.report"
+    _description = "Use of the screens"
+    _auto = False
+    _order = "day desc, count desc"
+
+    span = fields.Selection([("day", "Day"), ("month", "Month")], "Counted by", readonly=True)
+    day = fields.Date("Day", readonly=True)
+    profile_id = fields.Many2one("screen.use.profile", "Profile", readonly=True)
+    window = fields.Char("Window", readonly=True)
+    screen = fields.Char("Screen", readonly=True)  # the window without its part
+    kind = fields.Selection(
+        [("method", "Method"), ("button", "Button"), ("action", "Window opened")], "Kind", readonly=True
+    )
+    gesture_id = fields.Many2one("screen.use.gesture", "Gesture", readonly=True)
+    after_id = fields.Many2one("screen.use.gesture", "After", readonly=True)
+    after_window = fields.Char("After, in the window", readonly=True)
+    count = fields.Integer("Done", readonly=True)
+    refused = fields.Integer("Refused", readonly=True)
+
+    def init(self):
+        self.env.cr.execute(
+            """
+            CREATE OR REPLACE VIEW screen_use_report AS
+            SELECT c.id, c.span, c.day, c.profile_id, g.window, split_part(g.window, '/', 1) AS screen, g.kind,
+                   c.gesture_id, c.after_id, a.window AS after_window, c.count, c.refused
+              FROM screen_use_count c
+              JOIN screen_use_gesture g ON g.id = c.gesture_id
+              LEFT JOIN screen_use_gesture a ON a.id = c.after_id
+            """
+        )

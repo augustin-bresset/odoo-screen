@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_screen_use_report_pivot" model="ir.ui.view">
+        <field name="name">screen.use.report.pivot</field>
+        <field name="model">screen.use.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Use of the screens" disable_linking="1">
+                <field name="screen" type="row"/>
+                <field name="profile_id" type="col"/>
+                <field name="count" type="measure"/>
+                <field name="refused" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_screen_use_report_graph" model="ir.ui.view">
+        <field name="name">screen.use.report.graph</field>
+        <field name="model">screen.use.report</field>
+        <field name="arch" type="xml">
+            <graph string="Use of the screens" type="bar" stacked="1">
+                <field name="screen"/>
+                <field name="count" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_screen_use_report_list" model="ir.ui.view">
+        <field name="name">screen.use.report.list</field>
+        <field name="model">screen.use.report</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="day"/>
+                <field name="span" optional="hide"/>
+                <field name="profile_id" options="{'no_open': True}"/>
+                <field name="window"/>
+                <field name="kind" optional="show"/>
+                <field name="gesture_id" options="{'no_open': True}"/>
+                <field name="after_id" options="{'no_open': True}"/>
+                <field name="count" sum="Done"/>
+                <field name="refused" sum="Refused"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_screen_use_report_search" model="ir.ui.view">
+        <field name="name">screen.use.report.search</field>
+        <field name="model">screen.use.report</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="window"/>
+                <field name="gesture_id"/>
+                <field name="after_id"/>
+                <field name="profile_id"/>
+                <filter name="refused" string="Refused" domain="[('refused', '>', 0)]"/>
+                <filter name="first" string="First of a page" domain="[('after_id', '=', False)]"/>
+                <separator/>
+                <filter name="windows" string="Windows opened" domain="[('kind', '=', 'action')]"/>
+                <filter name="methods" string="Declared gestures" domain="[('kind', '=', 'method')]"/>
+                <filter name="buttons" string="Buttons of Odoo" domain="[('kind', '=', 'button')]"/>
+                <separator/>
+                <filter name="day" string="Day" date="day"/>
+                <group>
+                    <filter name="by_screen" string="Screen" context="{'group_by': 'screen'}"/>
+                    <filter name="by_window" string="Window" context="{'group_by': 'window'}"/>
+                    <filter name="by_gesture" string="Gesture" context="{'group_by': 'gesture_id'}"/>
+                    <filter name="by_after" string="After" context="{'group_by': 'after_id'}"/>
+                    <filter name="by_profile" string="Profile" context="{'group_by': 'profile_id'}"/>
+                    <filter name="by_day" string="Day" context="{'group_by': 'day:day'}"/>
+                    <filter name="by_month" string="Month" context="{'group_by': 'day:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_screen_use_report" model="ir.actions.act_window">
+        <field name="name">Screen use</field>
+        <field name="res_model">screen.use.report</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Nothing counted yet</p>
+            <p>The use of the screens is counted once the system parameter screen_use.enabled is True: which windows are opened, which gestures are made in each and which follows which, by day and by profile, never by person.</p>
+        </field>
+    </record>
+
+    <!-- For those given the group only: a profile held by one person names that person. -->
+    <menuitem id="menu_screen_use_root" name="Screen use" sequence="995"
+              web_icon="screen_use,static/description/icon.png"
+              groups="group_use_reader"/>
+    <menuitem id="menu_screen_use" name="Screen use" parent="menu_screen_use_root"
+              action="action_screen_use_report" sequence="1"/>
+</odoo>
