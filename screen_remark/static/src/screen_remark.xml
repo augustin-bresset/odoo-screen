@@ -61,6 +61,9 @@
             <div class="o_screen_remark_actions">
                 <button type="button" class="btn btn-primary o_screen_remark_send" t-att-disabled="this.local.sending" t-on-click="() => this.send()">Send</button>
                 <button type="button" class="btn btn-secondary" t-on-click="() => this.cancel()">Cancel</button>
+                <button t-if="this.canClick" type="button" class="btn btn-outline-secondary ms-auto o_screen_remark_click"
+                        title="Click it, as without the mode: the remark is not sent, the mode stays on"
+                        t-on-click="() => this.clickThrough()">Click</button>
             </div>
         </div>
     </t>

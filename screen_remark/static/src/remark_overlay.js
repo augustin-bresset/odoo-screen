@@ -2,9 +2,11 @@
  * The mode of remarking, drawn above the page while it is on: a band that
  * says what to do, an outline that follows what is under the pointer, and
  * the panel. While it is on, nothing a person does with the pointer reaches
- * Odoo: a click on "Confirm" points at it and never confirms.
+ * Odoo: a click on "Confirm" points at it and never confirms, unless the
+ * person asks for it with "Click" in the panel.
  */
 
+import { passes } from "./click";
 import {
     Component,
     onWillUnmount,
@@ -95,8 +97,8 @@ export class RemarkOverlay extends Component {
     // --- The pointer ---------------------------------------------------------
 
     onPointerEvent(ev) {
-        if (ev.target.closest?.(OWN)) {
-            return; // the module's own band, tag and panel work as usual
+        if (passes(ev) || ev.target.closest?.(OWN)) {
+            return; // a click given with "Click", and the module's own band, tag and panel, work as usual
         }
         if (ev.type === "pointerdown") {
             this.pointerType = ev.pointerType || "mouse";
@@ -108,10 +110,12 @@ export class RemarkOverlay extends Component {
         if (ev.type !== "click") {
             return;
         }
-        const zone = zoneAt(ev.clientX, ev.clientY);
-        if (!zone) {
+        const found = zoneAt(ev.clientX, ev.clientY);
+        if (!found) {
             return;
         }
+        // the exact element under the pointer, and where: "Click" gives it the click
+        const zone = { ...found, hit: { el: ev.target, x: ev.clientX, y: ev.clientY } };
         if (this.pointerType === "mouse") {
             this.remarks.open(zone);
         } else {

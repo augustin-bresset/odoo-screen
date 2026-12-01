@@ -768,6 +768,18 @@ msgstr "ปิด"
 
 #. module: screen_remark
 #. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Click"
+msgstr "คลิก"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Click it, as without the mode: the remark is not sent, the mode stays on"
+msgstr "คลิกตามปกติเหมือนไม่ได้เปิดโหมด: ข้อสังเกตจะไม่ถูกส่ง และโหมดยังเปิดอยู่"
+
+#. module: screen_remark
+#. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_service.js:0
 msgid "This was pointed at in the dialog %(dialog)s: open it to see where."
 msgstr "จุดนี้ถูกชี้ไว้ในหน้าต่าง %(dialog)s: เปิดหน้าต่างนั้นเพื่อดูตำแหน่ง"

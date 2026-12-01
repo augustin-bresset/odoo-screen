@@ -86,6 +86,7 @@ export class RemarkPanel extends Component {
         });
         this.textarea = useElement("textarea");
         this.maxText = MAX_TEXT;
+        this.canClick = this.remarks.canClick(); // an element was clicked: it can be given its click
         const zone = this.state.zone;
         const rect = zone?.el?.isConnected ? rectOf(zone) : { top: 80, left: 80, right: 80, bottom: 80 };
         this.position = panelPosition(rect);
@@ -152,6 +153,11 @@ export class RemarkPanel extends Component {
         } finally {
             this.local.sending = false;
         }
+    }
+
+    /** The remark is left, what was typed kept as a draft of this place; the page gets the click. */
+    clickThrough() {
+        this.remarks.clickThrough();
     }
 
     cancel() {

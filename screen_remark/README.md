@@ -18,6 +18,14 @@ reads the remarks and answers them.
 - Say it in your own words if you wish (nothing is required: pointing is
   already a remark), tick **It stops me from working** if it does, and
   **Send**.
+- **Click**, at the bottom right of the remark, gives what you pointed at
+  its click, as if the mode were off, and leaves the mode on: a button that
+  opens a window ("Prices") opens it, and you point at what is inside. The
+  click goes to the exact element that was under the pointer. The remark is
+  not sent; what you typed stays as a draft of that place, and comes back
+  when you point at it again. It is not offered on the blank of a screen or
+  of a dialog, where a click does nothing. A screen the click opens (a line
+  of a list opens its record) keeps the mode on.
 - The small arrow next to **Remark** opens **My remarks**: what you sent,
   whether it was read, and the answer. A count says when answers wait.
   **Go there** opens the screen of a remark with the thing outlined (see

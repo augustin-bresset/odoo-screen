@@ -5,12 +5,15 @@
  */
 
 import { _t } from "@web/core/l10n/translation";
+import { clickOn } from "./click";
 import { findSpot, openTabOf } from "./find";
 import { browser, registry, SCREEN_SHOWN, sharedState, shownNow } from "./odoo";
 import { placeOf } from "./place";
 import { ELEMENT_WORDS, worded } from "./words";
+import { forget } from "./zone";
 
 const ASK_EVERY = 10 * 60 * 1000; // how often the count of answers is asked again
+const CLICKED_KEEPS_ON = 10 * 1000; // ms during which a screen opened by "Click" keeps the mode on
 
 // "Go there": what to show, kept while the screen is opened again (the page is loaded anew).
 const GO = "screen_remark:go";
@@ -54,7 +57,7 @@ export const screenRemarkService = {
     start(env, { orm, action, menu, bus_service, notification }) {
         const state = sharedState({
             on: false,
-            zone: null, // what is pointed at: {el, also, element, name, label, within}
+            zone: null, // what is pointed at: {el, also, element, name, label, within, hit}; hit: {el, x, y} clicked
             armed: false, // by touch: the zone is chosen, the panel not open yet
             panel: null, // {place, screenName, key} while the panel is open
             shown: null, // what "Go there" shows: {spot, zone, dot, label, kind, note, where}
@@ -62,6 +65,8 @@ export const screenRemarkService = {
             unseen: null, // for those who answer: how many remarks wait, not seen yet (null: not one of them)
             justSent: false,
         });
+
+        let clickedAt = 0; // when "Click" gave the page its click
 
         function clear() {
             state.zone = null;
@@ -141,6 +146,7 @@ export const screenRemarkService = {
             },
             stop() {
                 clear();
+                clickedAt = 0;
                 state.on = false;
             },
             toggle() {
@@ -165,6 +171,30 @@ export const screenRemarkService = {
             close() {
                 state.panel = null;
                 state.armed = false;
+            },
+            /** Whether what is pointed at can be given its click: an element was clicked, not the blank of a screen. */
+            canClick() {
+                const zone = state.zone;
+                return !!zone?.hit?.el?.isConnected && zone.element !== "screen";
+            },
+            /**
+             * "Click": the remark is left (what was typed stays a draft of its place), and the element
+             * that was under the pointer gets the click, as without the mode; the mode stays on.
+             */
+            clickThrough() {
+                if (!remarks.canClick()) {
+                    return;
+                }
+                const { el, x, y } = state.zone.hit;
+                clear();
+                clickedAt = Date.now();
+                // once this click on the panel is over, so that the page sees only the one it is given
+                browser.setTimeout(() => {
+                    if (state.on && el.isConnected) {
+                        clickOn(el, x, y);
+                        forget(); // the page may have drawn something new
+                    }
+                }, 0);
             },
             async send({ text, blocking }) {
                 const values = { ...state.panel.place, text: text || false, blocking: !!blocking };
@@ -237,7 +267,12 @@ export const screenRemarkService = {
         // A change of screen ends the mode, and what "Go there" shows: what was pointed at is gone.
         env.bus.addEventListener(SCREEN_SHOWN, () => {
             if (state.on && !state.panel) {
-                remarks.stop();
+                // a screen opened by "Click" is where the person goes on remarking
+                if (Date.now() - clickedAt < CLICKED_KEEPS_ON) {
+                    forget();
+                } else {
+                    remarks.stop();
+                }
             }
             if (state.shown && state.shown.where !== here()) {
                 state.shown = null;
