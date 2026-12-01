@@ -19,7 +19,8 @@ body.o_screen_remark_on {
 
 .o_screen_remark_layer {
     position: relative;
-    z-index: 1090; // above dialogs and popovers (1050 to 1070)
+    // above dialogs and popovers (1050 to 1070), and above the windows a screen draws itself, whatever theirs
+    z-index: 100000;
 }
 
 .o_screen_remark_band {

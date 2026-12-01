@@ -69,6 +69,13 @@ const ABOVE_REACH = 40; // pixels, from the label's bottom edge to the control
 // Inside a label, what is not its words: marks, and the control it may wrap with its options and its value.
 const NOT_WORDS = "sup, .o_field_tooltip, .fa, .oi, select, option, input, textarea, button";
 
+// A window opened above the screen: a dialog of Odoo, a modal a screen draws itself with the markup of
+// Bootstrap, anything said to be a dialog; a layer fixed on the whole screen is one too (see isLayer).
+const WINDOW = ".o_dialog, .modal, [role=dialog], [aria-modal=true]";
+// Where the title of a window is, the likeliest first: a window drawn by a screen may have no `.modal-title`.
+const WINDOW_TITLES = [".modal-title", "h1, h2, h3, h4, h5, h6", ".fw-bold, strong, b"];
+const LAYER_SHARE = 0.9; // of the width and the height of the screen: a fixed layer this large covers it
+
 // What was found beside what, kept while the pointer moves: measuring every label of a screen is slow.
 let nearLabels = new WeakMap();
 let nearControls = new WeakMap();
@@ -222,7 +229,52 @@ function textBox(el) {
 }
 
 function screenOf(el) {
-    return el.closest(".o_dialog, .o_action, .o_action_manager") || document.body;
+    return windowOf(el) || el.closest(".o_action, .o_action_manager") || document.body;
+}
+
+/**
+ * A layer fixed on the whole screen, as a screen draws its own windows
+ * (a backdrop with a sheet in its middle, without the markup of a modal).
+ */
+function isLayer(el) {
+    if (el === document.body || el === document.documentElement || getComputedStyle(el).position !== "fixed") {
+        return false;
+    }
+    const r = el.getBoundingClientRect();
+    return r.width >= window.innerWidth * LAYER_SHARE && r.height >= window.innerHeight * LAYER_SHARE;
+}
+
+function isWindow(el) {
+    return (el.matches(WINDOW) || isLayer(el)) && !el.closest(OWN);
+}
+
+/** The window an element is in, the nearest one; null when it is on the screen itself. */
+export function windowOf(el) {
+    for (let at = el; at && at !== document.body; at = at.parentElement) {
+        if (at.matches(OWN)) {
+            return null;
+        }
+        if (isWindow(at)) {
+            return at;
+        }
+    }
+    return null;
+}
+
+/** The box a person sees of a window: the content of a modal, the sheet in the middle of a layer. */
+function windowBox(win) {
+    const content = win.querySelector(".modal-content");
+    if (content) {
+        return content; // `.o_dialog` and `.modal` themselves have no size, or the size of the screen
+    }
+    if (!isLayer(win)) {
+        return win;
+    }
+    const sheet = [...win.children].find((child) => {
+        const r = child.getBoundingClientRect();
+        return r.width && r.height;
+    });
+    return sheet || win;
 }
 
 /**
@@ -435,11 +487,13 @@ function recognise(node) {
             return { el: node, element: "zone", name: part.name, label: null };
         }
     }
-    if (node.matches(".o_dialog")) {
-        // the box a person sees: `.o_dialog` itself has no size
-        return { el: node.querySelector(".modal-content") || node, element: "screen", name: null, label: null };
+    if (node.matches(".modal-content")) {
+        return { el: node, element: "screen", name: null, label: null };
     }
-    if (node.matches(".o_dialog .modal-content, .o_action, .o_action_manager")) {
+    if (isWindow(node)) {
+        return { el: windowBox(node), element: "screen", name: null, label: null };
+    }
+    if (node.matches(".o_action, .o_action_manager")) {
         return { el: node, element: "screen", name: null, label: null };
     }
     return null;
@@ -527,9 +581,22 @@ function rowAt(table, x, y) {
     return null;
 }
 
-/** The dialog an element is in: the title a person reads at its top. */
+/**
+ * The window an element is in (a dialog of Odoo, or one a screen draws
+ * itself): the title a person reads at its top; null on the screen itself.
+ */
 export function dialogOf(el) {
-    return textOf(el?.closest(".o_dialog")?.querySelector(".modal-title"));
+    const win = el && windowOf(el);
+    if (!win) {
+        return null;
+    }
+    for (const selector of WINDOW_TITLES) {
+        const title = textOf(win.querySelector(selector));
+        if (title) {
+            return title;
+        }
+    }
+    return clean(win.getAttribute("aria-label"));
 }
 
 /** The rectangle to outline for a zone: the thing, with its label when it has one apart. */

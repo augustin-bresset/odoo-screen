@@ -23,6 +23,21 @@ import { forget, OWN, rectOf, zoneAt } from "./zone";
 // Stopped before Odoo sees them; scrolling (wheel, touchmove) is left alone.
 const POINTER_EVENTS = ["pointerdown", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "touchstart", "touchend"];
 
+/** Whether a click on the middle of `el` reaches it: it is drawn, on the screen, and nothing covers it. */
+function reachable(el) {
+    const r = el?.getBoundingClientRect();
+    if (!r || !r.width || !r.height) {
+        return false;
+    }
+    const x = r.left + r.width / 2;
+    const y = r.top + r.height / 2;
+    if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) {
+        return false;
+    }
+    const hit = document.elementFromPoint(x, y);
+    return !!hit && (el.contains(hit) || !!hit.closest(OWN)); // the module's own band may pass over it
+}
+
 export class RemarkOverlay extends Component {
     static template = "screen_remark.Overlay";
     static components = { RemarkPanel, RemarkSpot };
@@ -67,10 +82,10 @@ export class RemarkOverlay extends Component {
             () => [this.state.on]
         );
 
-        // The systray cannot be reached on a screen shown full (no navbar), nor while a dialog
-        // covers the page: the overlay then offers its own button.
+        // The systray cannot be reached on a screen shown full (no navbar), nor while a window covers
+        // it (a dialog of Odoo, or one a screen draws itself): the overlay then offers its own button.
         const look = () => {
-            this.local.floating = !document.querySelector(".o_main_navbar") || !!document.querySelector(".o_dialog");
+            this.local.floating = !reachable(document.querySelector(".o_screen_remark_toggle"));
         };
         const every = setInterval(look, 400);
         onWillUnmount(() => clearInterval(every));

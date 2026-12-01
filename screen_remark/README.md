@@ -22,8 +22,10 @@ reads the remarks and answers them.
   whether it was read, and the answer. A count says when answers wait.
   **Go there** opens the screen of a remark with the thing outlined (see
   below).
-- While a dialog covers the page, or on a screen shown full, the button
-  floats at the bottom right.
+- While a window covers the navbar (a dialog of Odoo, or a window a
+  screen draws itself: a modal, a layer on the whole screen), or on a
+  screen shown full, the button floats at the bottom right. A remark made
+  in such a window is said with its title.
 - By touch: a first tap shows what would be pointed at; tap **Remark
   here** to say something about it.
 
