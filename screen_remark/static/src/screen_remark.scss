@@ -184,9 +184,14 @@ body.o_screen_remark_on {
         color: #fff;
         background: $remark;
     }
+    .o_screen_remark_unseen,
     .o_screen_remark_count {
         background: $remark;
         color: #fff;
+    }
+    .o_screen_remark_toggle.active .o_screen_remark_unseen {
+        background: #fff;
+        color: $remark;
     }
 }
 

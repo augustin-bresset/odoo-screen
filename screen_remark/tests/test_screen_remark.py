@@ -349,3 +349,56 @@ class TestScreenRemark(TransactionCase):
         self.assertTrue(first.place_id)
         self.assertEqual(first.place_id, second.place_id)
         self.assertEqual(first.place_id.label, "Contacts")  # the oldest remark's
+
+    def sent_to(self, user):
+        return [m for u, kind, m in self.sent if u == user and kind == "screen_remark/unseen"]
+
+    def capture(self):
+        """Keep the messages sent to the web client of the users, instead of the bus."""
+        self.sent = []
+        self.patch(
+            type(self.env["res.users"]),
+            "_bus_send",
+            lambda users, kind, message, *a, **k: self.sent.append((users, kind, message)),
+        )
+
+    def test_those_who_answer_count_the_remarks_not_seen(self):
+        self.assertIsNone(self.Remark.with_user(self.worker).unseen_count())
+        before = self.Remark.with_user(self.reader).unseen_count()
+        first, second = self.make(self.worker), self.make(self.other)
+        self.assertEqual(self.Remark.with_user(self.reader).unseen_count(), before + 2)
+        first.with_user(self.reader).action_seen()
+        self.assertEqual(self.Remark.with_user(self.reader).unseen_count(), before + 1)
+        second.with_user(self.reader).action_done(answer="ok")
+        self.assertEqual(self.Remark.with_user(self.reader).unseen_count(), before)
+
+    def test_a_new_remark_is_told_to_those_who_answer_but_not_to_its_author(self):
+        self.capture()
+        remark = self.make(self.worker, text="Two fields ask the same thing " + "x" * 100)
+        told = self.sent_to(self.reader)
+        self.assertEqual(len(told), 1)
+        self.assertEqual(told[0]["count"], self.Remark.with_user(self.reader).unseen_count())
+        (notice,) = told[0]["remarks"]
+        self.assertEqual(notice["id"], remark.id)
+        self.assertEqual(notice["author"], self.worker.name)
+        self.assertEqual(notice["label"], "Email")
+        self.assertTrue(notice["text"].startswith("Two fields"))
+        self.assertLessEqual(len(notice["text"]), 81)
+        self.assertEqual(self.sent_to(self.worker), [])
+        self.assertEqual(self.sent_to(self.other), [])
+
+    def test_the_author_who_answers_gets_the_count_but_no_notice(self):
+        self.capture()
+        self.make(self.reader)
+        (told,) = self.sent_to(self.reader)
+        self.assertEqual(told["remarks"], [])
+
+    def test_the_count_is_sent_again_when_a_remark_is_seen_or_answered(self):
+        remark = self.make(self.worker)
+        self.capture()
+        remark.with_user(self.reader).action_seen()
+        remark.with_user(self.reader).action_done(answer="ok")
+        counts = [m["count"] for m in self.sent_to(self.reader)]
+        self.assertEqual(len(counts), 2)
+        self.assertEqual(counts[0], counts[1])
+        self.assertTrue(all(not m["remarks"] for m in self.sent_to(self.reader)))

@@ -13,7 +13,16 @@ from datetime import timedelta
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError
 
-from ..odoo_api import field_string, group_xmlids, model_name, param_int, recompute, signed_in
+from ..odoo_api import (
+    bus_send,
+    field_string,
+    group_xmlids,
+    model_name,
+    param_int,
+    recompute,
+    signed_in,
+    users_with_group,
+)
 from .screen_remark_place import MEMBERS
 
 # What the page may send. Everything else is set here, or dropped.
@@ -69,6 +78,9 @@ KINDS = [
     ("idea", "Idea"),
 ]
 STATES = [("received", "Received"), ("seen", "Seen"), ("done", "Done")]
+READER = "screen_remark.group_remark_reader"
+UNSEEN = "screen_remark/unseen"  # the message of the bus: how many remarks wait, and the new ones
+EXCERPT = 80  # characters of what was said, in the notice of a new remark
 
 
 def place_of(values):
@@ -216,7 +228,9 @@ class ScreenRemark(models.Model):
         described = [{**{m: v.get(m) for m in MEMBERS}, "key": place_of(_Members(v))} for v in made]
         for vals, place in zip(made, self.env["screen.remark.place"].sudo()._for(described), strict=True):
             vals["place_id"] = place.id
-        return super().create(made)
+        remarks = super().create(made)
+        remarks._tell_readers(notices=True)
+        return remarks
 
     @api.model
     def _place_all(self):
@@ -238,8 +252,36 @@ class ScreenRemark(models.Model):
     # --- What happens to it ---------------------------------------------------
 
     def _check_reader(self):
-        if not self.env.user.has_group("screen_remark.group_remark_reader"):
+        if not self.env.user.has_group(READER):
             raise AccessError(_("Only those who answer remarks can do this."))
+
+    @api.model
+    def unseen_count(self):
+        """How many remarks no one has seen yet (received), for those who answer; None for anyone else."""
+        if not self.env.user.has_group(READER):
+            return None
+        return self.sudo().search_count([("state", "=", "received")])
+
+    def _notice(self):
+        """What the notice of a new remark says: who, where, and the first words."""
+        self.ensure_one()
+        text = " ".join((self.text or "").split())
+        if len(text) > EXCERPT:
+            text = text[:EXCERPT].rstrip() + "…"
+        return {
+            "id": self.id,
+            "author": self.author_id.name,
+            "label": self.label or self.screen or "",
+            "text": text,
+        }
+
+    def _tell_readers(self, notices=False):
+        """Tell the signed-in people who answer, through the bus, how many remarks wait; with `notices`, that
+        these remarks are new (their own author is not told about them)."""
+        count = self.sudo().search_count([("state", "=", "received")])
+        for user in users_with_group(self.env, READER):
+            new = [r._notice() for r in self.sudo() if notices and r.author_id != user]
+            bus_send(user, UNSEEN, {"count": count, "remarks": new})
 
     @api.model
     def _kind(self, kind):
@@ -260,6 +302,7 @@ class ScreenRemark(models.Model):
                 values.update(state="seen", seen_by=user.id, seen_at=now)
             if values:
                 remark.write(values)
+        self._tell_readers()
         return True
 
     def action_done(self, answer=None, kind=None):
@@ -275,6 +318,7 @@ class ScreenRemark(models.Model):
             if remark.state == "received":
                 values.update(seen_by=user.id, seen_at=now)
             remark.write(values)
+        self._tell_readers()
         return True
 
     def action_read(self):

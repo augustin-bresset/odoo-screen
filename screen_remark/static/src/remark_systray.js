@@ -1,6 +1,7 @@
 /**
  * In the systray: the button that turns remarking on, and "My remarks",
- * with the count of answers not read yet.
+ * with the count of answers not read yet; for those who answer, the count
+ * of remarks not seen yet on the button itself.
  */
 
 import { _t } from "@web/core/l10n/translation";

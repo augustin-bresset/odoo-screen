@@ -29,6 +29,11 @@ reads the remarks and answers them.
 
 ## For those who answer
 
+A new remark pops up a notification (who, where, the first words) for those
+who answer and are signed in, except its author; a count on **Remark** says
+how many remarks no one has seen yet, and follows them as they are seen or
+answered, live.
+
 Give the group **Read and answer remarks** (category *Remarks*) to the
 people who read and answer; nobody has it by default. They get the menu
 **Remarks**: the remarks to deal with (received or seen), newest first,

@@ -72,6 +72,7 @@
                     t-on-click="() => this.toggle()">
                 <i class="oi" data-icon="my_location" aria-hidden="true"/>
                 <span class="d-none d-md-inline ms-1">Remark</span>
+                <span t-if="this.state.unseen" class="badge rounded-pill o_screen_remark_unseen ms-1" title="Remarks not seen yet" t-out="this.state.unseen"/>
             </button>
             <Dropdown position="'bottom-end'" menuClass="'o_screen_remark o_screen_remark_mine'" onOpened="() => this.onOpened()">
                 <button type="button" class="o_nav_entry btn o_screen_remark_mine_toggle" title="My remarks">

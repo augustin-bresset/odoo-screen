@@ -24,6 +24,20 @@ def group_xmlids(user):
     return sorted(xmlid for xmlid in groups.values() if xmlid)
 
 
+def users_with_group(env, xmlid):
+    """The active users who have a group, implied by another group or not, by external identifier."""
+    group = env.ref(xmlid, raise_if_not_found=False)
+    if not group:
+        return env["res.users"]
+    return env["res.users"].sudo().search([("all_group_ids", "in", group.id), ("share", "=", False)])
+
+
+def bus_send(users, notification_type, message):
+    """Send a message to the web client of each of these users, as Odoo does for its own notifications."""
+    for user in users:
+        user._bus_send(notification_type, message)
+
+
 def param_int(env, key, default):
     """A system parameter, as a whole number; `default` when it is not set or not a number."""
     return env["ir.config_parameter"].sudo().get_int(key, default)

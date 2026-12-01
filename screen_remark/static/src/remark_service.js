@@ -50,8 +50,8 @@ function noteOf(spot, found) {
 }
 
 export const screenRemarkService = {
-    dependencies: ["orm", "action", "menu"],
-    start(env, { orm, action, menu }) {
+    dependencies: ["orm", "action", "menu", "bus_service", "notification"],
+    start(env, { orm, action, menu, bus_service, notification }) {
         const state = sharedState({
             on: false,
             zone: null, // what is pointed at: {el, also, element, name, label, within}
@@ -59,6 +59,7 @@ export const screenRemarkService = {
             panel: null, // {place, screenName, key} while the panel is open
             shown: null, // what "Go there" shows: {spot, zone, dot, label, kind, note, where}
             unread: 0,
+            unseen: null, // for those who answer: how many remarks wait, not seen yet (null: not one of them)
             justSent: false,
         });
 
@@ -180,6 +181,13 @@ export const screenRemarkService = {
                     // the count is a convenience: it is asked again later
                 }
             },
+            async countUnseen() {
+                try {
+                    state.unseen = await orm.silent.call("screen.remark", "unseen_count", []);
+                } catch {
+                    // the count is a convenience: the bus or the next look sets it
+                }
+            },
             mine() {
                 return orm.call("screen.remark", "mine", []);
             },
@@ -211,7 +219,21 @@ export const screenRemarkService = {
         };
 
         remarks.count();
-        browser.setInterval(() => remarks.count(), ASK_EVERY);
+        remarks.countUnseen();
+        browser.setInterval(() => {
+            remarks.count();
+            remarks.countUnseen();
+        }, ASK_EVERY);
+        // The server tells those who answer, live, how many remarks wait and which are new.
+        bus_service.subscribe("screen_remark/unseen", ({ count, remarks: fresh }) => {
+            state.unseen = count;
+            for (const r of fresh || []) {
+                notification.add(r.text ? `${r.label}: ${r.text}` : r.label, {
+                    title: _t("New remark from %(author)s", { author: r.author }),
+                    type: "info",
+                });
+            }
+        });
         // A change of screen ends the mode, and what "Go there" shows: what was pointed at is gone.
         env.bus.addEventListener(SCREEN_SHOWN, () => {
             if (state.on && !state.panel) {
