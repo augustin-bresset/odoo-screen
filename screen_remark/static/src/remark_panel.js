@@ -53,6 +53,9 @@ function thingOf(place) {
  */
 export function sentenceOf(place, screenName) {
     const on = place.dialog || screenName || "";
+    if (place.to_x || place.to_y) {
+        return areaSentence(place, on);
+    }
     if (!place.element || place.element === "screen") {
         return _t("This screen: %(on)s", { on: on || place.label || "" });
     }
@@ -64,6 +67,23 @@ export function sentenceOf(place, screenName) {
         what = _t("%(what)s, in %(within)s", { what, within: place.within_label });
     }
     return on ? _t("%(what)s, on %(on)s", { what, on }) : what;
+}
+
+/** "An area of Queue of lots, on Workshop: Weight, Pieces": the part it is drawn in, and what it holds. */
+function areaSentence(place, on) {
+    const label = place.element === "screen" ? "" : place.label;
+    let what = label ? _t("An area of %(label)s", { label }) : _t("An area");
+    if (place.within_label) {
+        what = _t("%(what)s, in %(within)s", { what, within: place.within_label });
+    }
+    const said = on ? _t("%(what)s, on %(on)s", { what, on }) : what;
+    return place.covers_label ? _t("%(area)s: %(covers)s", { area: said, covers: place.covers_label }) : said;
+}
+
+/** Whether a field of the page holds the cursor: a list it opened closes if the cursor leaves it. */
+function pageHoldsCursor() {
+    const el = document.activeElement;
+    return !!el && !el.closest(".o_screen_remark") && el.matches("input, select, textarea, [contenteditable=''], [contenteditable='true']");
 }
 
 export class RemarkPanel extends Component {
@@ -90,7 +110,11 @@ export class RemarkPanel extends Component {
         const zone = this.state.zone;
         const rect = zone?.el?.isConnected ? rectOf(zone) : { top: 80, left: 80, right: 80, bottom: 80 };
         this.position = panelPosition(rect);
-        onMounted(() => this.textarea()?.focus());
+        onMounted(() => {
+            if (!pageHoldsCursor()) {
+                this.textarea()?.focus();
+            }
+        });
     }
 
     get style() {

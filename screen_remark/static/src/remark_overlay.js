@@ -4,6 +4,9 @@
  * the panel. While it is on, nothing a person does with the pointer reaches
  * Odoo: a click on "Confirm" points at it and never confirms, unless the
  * person asks for it with "Click" in the panel.
+ *
+ * With a mouse, a press that moves before it is released draws an area, from
+ * where it was pressed to where it is let go; one that does not is a click.
  */
 
 import { passes } from "./click";
@@ -20,10 +23,22 @@ import {
 import { RemarkPanel } from "./remark_panel";
 import { RemarkSpot } from "./remark_spot";
 import { ELEMENT_WORDS } from "./words";
-import { forget, OWN, rectOf, zoneAt } from "./zone";
+import { areaAt, forget, OWN, rectOf, zoneAt } from "./zone";
 
 // Stopped before Odoo sees them; scrolling (wheel, touchmove) is left alone.
-const POINTER_EVENTS = ["pointerdown", "mousedown", "mouseup", "click", "dblclick", "contextmenu", "touchstart", "touchend"];
+const POINTER_EVENTS = [
+    "pointerdown",
+    "pointerup",
+    "mousedown",
+    "mouseup",
+    "click",
+    "dblclick",
+    "contextmenu",
+    "dragstart",
+    "touchstart",
+    "touchend",
+];
+const DRAG_FROM = 6; // pixels: a press moved less than this is a click
 
 /** Whether a click on the middle of `el` reaches it: it is drawn, on the screen, and nothing covers it. */
 function reachable(el) {
@@ -49,6 +64,9 @@ export class RemarkOverlay extends Component {
         this.state = useSharedState(this.remarks.state);
         this.local = useOwnState({ floating: false });
         this.outline = useElement("outline");
+        this.rubber = useElement("rubber");
+        this.press = null; // the press of the mouse on the page: {x, y, dragging}
+        this.dragged = false; // the click that ends a drag is not a click
         this.words = ELEMENT_WORDS;
         this.pointerType = "mouse";
         this.frame = 0;
@@ -72,6 +90,7 @@ export class RemarkOverlay extends Component {
                 window.addEventListener("keydown", key, options);
                 this.follow();
                 return () => {
+                    this.endPress();
                     for (const type of POINTER_EVENTS) {
                         window.removeEventListener(type, stop, options);
                     }
@@ -102,12 +121,25 @@ export class RemarkOverlay extends Component {
         }
         if (ev.type === "pointerdown") {
             this.pointerType = ev.pointerType || "mouse";
+            this.dragged = false;
+            this.press =
+                this.pointerType === "mouse" && ev.button === 0 ? { x: ev.clientX, y: ev.clientY, dragging: false } : null;
         }
         ev.stopImmediatePropagation();
         if (!ev.type.startsWith("touch")) {
             ev.preventDefault(); // a touch is not prevented, so that the page still scrolls
         }
-        if (ev.type !== "click") {
+        if (ev.type === "pointerup" && this.press) {
+            const press = this.press;
+            this.endPress();
+            if (press.dragging) {
+                const area = areaAt(press, { x: ev.clientX, y: ev.clientY });
+                if (area) {
+                    this.remarks.open(area);
+                }
+            }
+        }
+        if (ev.type !== "click" || this.dragged) {
             return;
         }
         const found = zoneAt(ev.clientX, ev.clientY);
@@ -130,18 +162,59 @@ export class RemarkOverlay extends Component {
             return;
         }
         this.lastMove = [ev.clientX, ev.clientY];
+        const press = this.press;
+        if (!press) {
+            return;
+        }
+        if (!(ev.buttons & 1)) {
+            this.endPress(); // let go where the page was not told (outside the browser)
+            return;
+        }
+        if (!press.dragging && Math.hypot(ev.clientX - press.x, ev.clientY - press.y) < DRAG_FROM) {
+            return;
+        }
+        if (!press.dragging) {
+            press.dragging = this.dragged = true;
+            this.remarks.close();
+            this.remarks.point(null);
+        }
+        const box = this.rubber();
+        if (box) {
+            Object.assign(box.style, {
+                display: "block",
+                left: `${Math.min(press.x, ev.clientX)}px`,
+                top: `${Math.min(press.y, ev.clientY)}px`,
+                width: `${Math.abs(ev.clientX - press.x)}px`,
+                height: `${Math.abs(ev.clientY - press.y)}px`,
+            });
+        }
+    }
+
+    endPress() {
+        this.press = null;
+        const box = this.rubber();
+        if (box) {
+            box.style.display = "none";
+        }
     }
 
     onKey(ev) {
         if (ev.key === "Escape") {
             ev.stopImmediatePropagation();
             ev.preventDefault();
+            if (this.press?.dragging) {
+                this.endPress(); // the area being drawn only
+                return;
+            }
             this.state.panel ? this.remarks.close() : this.remarks.stop();
             return;
         }
-        if ((ev.key === "Enter" || ev.key === " ") && !ev.target.closest?.(OWN)) {
+        // A field of the page may still hold the cursor: nothing is typed into it, a focused button
+        // is not pressed. Shortcuts (with Ctrl, Meta or Alt) and the keys that move are left alone.
+        const writes = ev.key.length === 1 || ["Enter", "Backspace", "Delete"].includes(ev.key);
+        if (writes && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.target.closest?.(OWN)) {
             ev.stopImmediatePropagation();
-            ev.preventDefault(); // a focused button of the page is not pressed
+            ev.preventDefault();
         }
     }
 
@@ -150,11 +223,11 @@ export class RemarkOverlay extends Component {
     /** On every frame: what is under the pointer, and the outline on its rectangle (the page may scroll or redraw). */
     follow() {
         this.frame = requestAnimationFrame(() => this.follow());
-        if (this.lastMove && !this.state.panel && !this.state.armed) {
+        if (this.lastMove && !this.state.panel && !this.state.armed && !this.press?.dragging) {
             const [x, y] = this.lastMove;
             this.lastMove = null;
             const zone = zoneAt(x, y);
-            if (zone?.el !== this.state.zone?.el) {
+            if (zone?.el !== this.state.zone?.el || this.state.zone?.area) {
                 this.remarks.point(zone);
             }
         }

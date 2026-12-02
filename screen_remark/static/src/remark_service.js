@@ -84,13 +84,14 @@ export const screenRemarkService = {
                 }
             }
             // a column is shown by its header, a line is not kept: the point would be beside the click
-            const clicked = found && !found.many && spot.element !== "column" && (spot.at_x || spot.at_y);
+            const clicked =
+                found && !found.many && !zone.area && spot.element !== "column" && (spot.at_x || spot.at_y);
             state.shown = {
                 spot,
                 zone,
                 dot: clicked ? { x: spot.at_x, y: spot.at_y } : null,
                 label: zone?.label || spot.label || null,
-                kind: ELEMENT_WORDS[spot.element] || "",
+                kind: ELEMENT_WORDS[zone?.area ? "area" : spot.element] || "",
                 note: noteOf(spot, found),
                 where: here(),
             };
@@ -169,6 +170,9 @@ export const screenRemarkService = {
                 state.panel = placeOf(shownNow({ action, menu }), state.zone);
             },
             close() {
+                if (state.panel && state.zone?.area) {
+                    state.zone = null; // an area is drawn again, not pointed at again
+                }
                 state.panel = null;
                 state.armed = false;
             },

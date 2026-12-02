@@ -14,6 +14,7 @@ export const ELEMENT_WORDS = {
     menu: _t("menu"),
     zone: _t("zone"),
     screen: _t("screen"),
+    area: _t("area"),
 };
 
 export const PART_WORDS = {
@@ -45,5 +46,6 @@ export function worded(zone) {
         ...zone,
         label: word(zone.name, zone.label),
         within: (zone.within || []).map((around) => ({ ...around, label: word(around.name, around.label) })),
+        ...(zone.covers && { covers: zone.covers.map((thing) => ({ ...thing, label: word(thing.name, thing.label) })) }),
     };
 }

@@ -79,9 +79,19 @@ function screenZone() {
  * null when it is not there. A thing in a dialog is never found: a dialog
  * is not open after the screen is opened again.
  *
- * `spot` is as the server gives it: `{element, field, label, within, dialog}`.
+ * `spot` is as the server gives it: `{element, field, label, within, dialog}`,
+ * and for an area `{at_x, at_y, to_x, to_y}`: the area is then drawn again in
+ * the thing found (not in one of many).
  */
 export function findSpot(spot) {
+    const found = findThing(spot);
+    if (found && !found.many && (spot.to_x || spot.to_y)) {
+        found.zone = { ...found.zone, area: { x: spot.at_x || 0, y: spot.at_y || 0, x2: spot.to_x, y2: spot.to_y } };
+    }
+    return found;
+}
+
+function findThing(spot) {
     if (!spot || spot.dialog) {
         return null;
     }

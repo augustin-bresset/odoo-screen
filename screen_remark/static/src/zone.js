@@ -599,8 +599,24 @@ export function dialogOf(el) {
     return clean(win.getAttribute("aria-label"));
 }
 
-/** The rectangle to outline for a zone: the thing, with its label when it has one apart. */
+/**
+ * The rectangle to outline for a zone: the thing, with its label when it has
+ * one apart. For an area drawn inside a thing (`zone.area`), that area.
+ */
 export function rectOf(zone) {
+    const whole = boxOf(zone);
+    const area = zone.area;
+    if (!area) {
+        return whole;
+    }
+    const left = whole.left + area.x * whole.width;
+    const top = whole.top + area.y * whole.height;
+    const right = whole.left + area.x2 * whole.width;
+    const bottom = whole.top + area.y2 * whole.height;
+    return { left, top, right, bottom, width: right - left, height: bottom - top };
+}
+
+function boxOf(zone) {
     const r = zone.el.getBoundingClientRect();
     const box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
     const also = zone.also?.isConnected ? zone.also.getBoundingClientRect() : null;
@@ -611,6 +627,135 @@ export function rectOf(zone) {
         box.bottom = Math.max(box.bottom, also.bottom);
     }
     return { ...box, width: box.right - box.left, height: box.bottom - box.top };
+}
+
+// What an area can hold, as things a person names; a zone only when a suite named it.
+const IN_AREA = `${FIELD}, ${CELL}, ${BARE_BUTTON}, ${INPUTS}, [data-label], label, .o_notebook_headers .nav-link, [data-menu-xmlid], [data-remark]`;
+const MAX_COVERED = 30;
+
+/** Whether a box holds another, to the pixel. */
+function holds(box, rect) {
+    return (
+        box.left <= rect.left + 1 && box.top <= rect.top + 1 && box.right >= rect.right - 1 && box.bottom >= rect.bottom - 1
+    );
+}
+
+/** Whether a thing can be the block an area is drawn in: a part of the screen, a list in a form, the screen. */
+function isBlock(found) {
+    return found.element === "zone" || found.element === "screen" || (found.element === "field" && !isLeaf(found.el));
+}
+
+/** Where the first words of a label are drawn: it may be wider than them, or hold its control. */
+function wordsBox(label) {
+    const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.data.trim()) {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return range.getBoundingClientRect();
+        }
+    }
+    return label.getBoundingClientRect();
+}
+
+/** The things whose middle, or that of the words of their label, is in `rect`, inside `root`, in reading order: `{element, name, label}`. */
+function coveredIn(root, rect) {
+    const found = new Map();
+    for (const el of root.querySelectorAll(IN_AREA)) {
+        const r = el.tagName === "LABEL" ? wordsBox(el) : el.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const y = r.top + r.height / 2;
+        if (!r.width || !r.height || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+            continue;
+        }
+        // drawn, and not scrolled out of its box or covered; a greyed button lets the pointer through
+        const seen =
+            getComputedStyle(el).pointerEvents === "none" ||
+            document.elementsFromPoint(x, y).some((under) => el.contains(under));
+        const thing = seen && !el.closest(OWN) && thingAt(el);
+        if (!thing || thing.el === root || thing.element === "screen" || (!thing.name && !thing.label)) {
+            continue;
+        }
+        if (thing.element === "zone" && !thing.el.matches("[data-remark]")) {
+            continue;
+        }
+        const key = `${thing.element}|${thing.name || ""}|${thing.label || ""}`;
+        if (!found.has(key)) {
+            const box = thing.el.getBoundingClientRect();
+            found.set(key, { element: thing.element, name: thing.name, label: thing.label, top: box.top, left: box.left });
+        }
+    }
+    return [...found.values()]
+        .sort((a, b) => a.top - b.top || a.left - b.left)
+        .slice(0, MAX_COVERED)
+        .map(({ element, name, label }) => ({ element, name, label }));
+}
+
+/** `rect` cut to what is inside `box`. */
+function cut(rect, box) {
+    const within = (value, from, to) => Math.min(to, Math.max(from, value));
+    return {
+        left: within(rect.left, box.left, box.right),
+        top: within(rect.top, box.top, box.bottom),
+        right: within(rect.right, box.left, box.right),
+        bottom: within(rect.bottom, box.top, box.bottom),
+    };
+}
+
+/**
+ * The area drawn from `from` to `to` (`{x, y}` each), as a zone: the
+ * smallest part of the screen that holds it whole (`el`, said as a click
+ * there would say it), `area` where it is in that part (`{x, y, x2, y2}`,
+ * from 0 to 1), and `covers` the things inside it. An area begun in a window
+ * stays in that window. Null when there is nothing under it.
+ */
+export function areaAt(from, to) {
+    let rect = {
+        left: Math.min(from.x, to.x),
+        top: Math.min(from.y, to.y),
+        right: Math.max(from.x, to.x),
+        bottom: Math.max(from.y, to.y),
+    };
+    const under = document.elementsFromPoint(from.x, from.y).find((el) => !el.closest(OWN));
+    if (!under) {
+        return null;
+    }
+    const win = windowOf(under);
+    if (win) {
+        rect = cut(rect, windowBox(win).getBoundingClientRect());
+    }
+    let block = null;
+    for (let node = under; node && node.matches && !block; node = node.parentElement) {
+        const found = recognise(node);
+        if (found && isBlock(found) && holds(boxOf(found), rect)) {
+            block = found;
+        }
+    }
+    if (!block) {
+        // across two parts of a screen (the top bar and what is below): the screen itself
+        const el = win ? windowBox(win) : document.querySelector(".o_action_manager > .o_action, .o_action_manager");
+        if (!el) {
+            return null;
+        }
+        block = { el, element: "screen", name: null, label: null };
+    }
+    const also = block.also && block.also !== block.el ? block.also : null;
+    const zone = { ...block, also, within: around(block) };
+    const box = boxOf(zone);
+    rect = cut(rect, box);
+    const width = box.right - box.left;
+    const height = box.bottom - box.top;
+    if (!width || !height) {
+        return null;
+    }
+    const part = (value, start, size) => Math.round(((value - start) / size) * 1000) / 1000;
+    const area = {
+        x: part(rect.left, box.left, width),
+        y: part(rect.top, box.top, height),
+        x2: part(rect.right, box.left, width),
+        y2: part(rect.bottom, box.top, height),
+    };
+    return { ...zone, area, covers: coveredIn(zone.el, rect) };
 }
 
 /** Where (x, y) is in the rectangle of a zone, from its left and its top: `{x, y}`, each from 0 to 1. */

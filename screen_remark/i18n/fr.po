@@ -370,8 +370,8 @@ msgstr "Pointer ce qui vous gêne sur cet écran"
 #. module: screen_remark
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/screen_remark.xml:0
-msgid "Point at what troubles you, then click it."
-msgstr "Pointez ce qui vous gêne, puis cliquez dessus."
+msgid "Point at what troubles you, then click it, or drag around it."
+msgstr "Pointez ce qui vous gêne, puis cliquez dessus ou encadrez-le."
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__element
@@ -793,3 +793,47 @@ msgstr "%(what)s n'est pas sur cet écran maintenant : il n'apparaît peut-être
 #: code:addons/screen_remark/static/src/remark_service.js:0
 msgid "Which one was pointed at is not kept: here is where they are."
 msgstr "Lequel a été pointé n'est pas gardé : voici où ils sont."
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "area"
+msgstr "zone encadrée"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "An area"
+msgstr "Une zone encadrée"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "An area of %(label)s"
+msgstr "Une zone de %(label)s"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "%(area)s: %(covers)s"
+msgstr "%(area)s : %(covers)s"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__to_x
+msgid "Area to, across"
+msgstr "Fin de la zone en largeur"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__to_y
+msgid "Area to, down"
+msgstr "Fin de la zone en hauteur"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__covers
+msgid "In the area (names)"
+msgstr "Dans la zone encadrée (noms)"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__covers_label
+msgid "In the area"
+msgstr "Dans la zone encadrée"

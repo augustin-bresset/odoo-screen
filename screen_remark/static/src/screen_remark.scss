@@ -3,6 +3,11 @@ $remark: #1f6f78;
 
 body.o_screen_remark_on {
     cursor: crosshair;
+    // a press that moves draws an area: it selects no text of the page
+    user-select: none;
+    .o_screen_remark textarea {
+        user-select: text;
+    }
     * {
         cursor: crosshair !important;
     }
@@ -45,6 +50,15 @@ body.o_screen_remark_on {
     border: 2px solid $remark;
     border-radius: 4px;
     background: rgba($remark, 0.08);
+    z-index: 1090;
+}
+
+// The area being drawn, while the button of the mouse is held.
+.o_screen_remark_area {
+    position: fixed;
+    pointer-events: none;
+    border: 2px dashed $remark;
+    background: rgba($remark, 0.12);
     z-index: 1090;
 }
 

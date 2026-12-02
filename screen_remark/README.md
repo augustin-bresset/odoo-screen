@@ -15,6 +15,17 @@ reads the remarks and answers them.
   menu; else the part of the screen (the search, the page numbers, a line
   of a list, a card of a board, the title of a group); else the screen or
   the dialog itself.
+- Or keep the button of the mouse down and drag: a rectangle is drawn from
+  where you pressed to where you let go (a press that barely moves is a
+  click). The remark is about that area: it is said with the part of the
+  screen that holds it and the fields, columns and buttons whose middle, or
+  whose label, is inside ("An area of Queue of lots, on Workshop: Weigh, Supplier"). An
+  area with nothing named in it is kept too, to say something is missing
+  there. One begun in a window stays in that window. `Escape` gives up the
+  area being drawn. By mouse only: a finger that slides scrolls.
+- A field of the page that holds the cursor keeps it, so a list it opened
+  stays open and can be remarked; click in the remark to type. Turning the
+  mode on does not take the cursor either.
 - Say it in your own words if you wish (nothing is required: pointing is
   already a remark), tick **It stops me from working** if it does, and
   **Send**.
@@ -63,6 +74,10 @@ label Odoo does not know (a button, a zone) are said as the first author
 read them. The names the place is kept by (`res.partner / form /
 child_ids.email`) are in the column **Place (names)**, hidden by default.
 
+For an area, **Go there** draws the rectangle again in the part of the
+screen that held it; where that part is laid out differently now, it is
+only near. The form of the remark lists what was in it.
+
 **Go there** opens the screen of the remark and outlines the thing it
 points at, found again by its names; the tab it is in is opened, and the
 page scrolls to it. A point shows where the click was in it, on a thing
@@ -85,7 +100,8 @@ record of a form, the view, the field or button, its label, the dialog),
 what is around it in the page (the tab, the list of a form, the group, a
 zone a suite named), where in the thing the click was (as a share of its
 width and of its height, never a position on the screen, which changes
-with every screen), the author's words, whether it stops them, the
+with every screen), for an area where it ends and the names and labels of
+what it holds, the author's words, whether it stops them, the
 author's groups, and when. The sentence the author reads says the same:
 "The column Amount, in Pieces, on Lots".
 

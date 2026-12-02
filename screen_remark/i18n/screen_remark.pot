@@ -370,7 +370,7 @@ msgstr ""
 #. module: screen_remark
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/screen_remark.xml:0
-msgid "Point at what troubles you, then click it."
+msgid "Point at what troubles you, then click it, or drag around it."
 msgstr ""
 
 #. module: screen_remark
@@ -792,4 +792,48 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_service.js:0
 msgid "Which one was pointed at is not kept: here is where they are."
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "area"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "An area"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "An area of %(label)s"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "%(area)s: %(covers)s"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__to_x
+msgid "Area to, across"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__to_y
+msgid "Area to, down"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__covers
+msgid "In the area (names)"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__covers_label
+msgid "In the area"
 msgstr ""

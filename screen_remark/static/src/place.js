@@ -12,6 +12,8 @@
 import { dialogOf } from "./zone";
 
 const MAX_URL = 500;
+const MAX_COVERS = 1000; // characters of names, and of labels, of what an area holds
+const MAX_COVERS_LABEL = 500;
 const NAME = /^[A-Za-z0-9_.:-]+$/; // what the server keeps of a name; a comma parts two of them
 export const AROUND = " \u203a "; // between the labels of what is around a thing, outermost first
 
@@ -21,6 +23,19 @@ export function namesOf(within) {
         .filter((a) => a.name && NAME.test(a.name))
         .map((a) => `${a.kind}:${a.name}`)
         .join(",");
+}
+
+/** As many whole items as `max` characters hold, joined; each once. */
+function joined(items, separator, max) {
+    let said = "";
+    for (const item of new Set(items)) {
+        const next = said ? `${said}${separator}${item}` : item;
+        if (next.length > max) {
+            break;
+        }
+        said = next;
+    }
+    return said;
 }
 
 /** The place of `zone` on the screen `shown` (see `shownNow`), at the address `url`. */
@@ -83,8 +98,26 @@ export function placeOf(shown, zone, url = window.location.pathname + window.loc
             place.within_label = labels.join(AROUND);
         }
     }
+    if (zone?.area) {
+        // the area, from its first corner to the other, as shares of the part it is drawn in
+        const { x, y, x2, y2 } = zone.area;
+        Object.assign(place, { at_x: x, at_y: y, to_x: x2, to_y: y2 });
+        const covers = zone.covers || [];
+        const names = covers.filter((c) => c.name && NAME.test(c.name)).map((c) => `${c.element}:${c.name}`);
+        const said = covers.map((c) => c.label).filter(Boolean);
+        if (names.length) {
+            place.covers = joined(names, ",", MAX_COVERS);
+        }
+        if (said.length) {
+            place.covers_label = joined(said, ", ", MAX_COVERS_LABEL);
+        }
+    }
     // What tells this place from another on the same screen: two things may share a label.
     const members = ["screen", "record_type", "view", "dialog", "element", "field", "within", "label"];
-    const key = members.map((member) => place[member] || "").join("|");
+    let key = members.map((member) => place[member] || "").join("|");
+    if (zone?.area) {
+        // what is typed about an area is not what is typed about the part it is in
+        key += `|area|${place.covers || place.covers_label || ""}`;
+    }
     return { place, screenName: screenName ? String(screenName) : null, key };
 }

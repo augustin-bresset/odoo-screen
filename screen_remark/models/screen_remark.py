@@ -42,6 +42,10 @@ SENT = (
     "within_label",
     "at_x",
     "at_y",
+    "to_x",
+    "to_y",
+    "covers",
+    "covers_label",
     "url",
 )
 NAMES = ("screen", "menu", "record_type", "field", "within")  # identifiers of Odoo, or paths of them
@@ -60,8 +64,11 @@ VIEWS = {
     "hierarchy",
     "client",
 }
-AT = ("at_x", "at_y")  # where in the thing it was clicked, as a fraction of its width and of its height
-CUT = {"text": 2000, "label": 120, "dialog": 120, "within_label": 200, "url": 500}
+# where in the thing it was clicked, or where an area drawn in it begins and ends, as fractions of its
+# width and of its height
+AT = ("at_x", "at_y", "to_x", "to_y")
+COVERS = re.compile(r"^[A-Za-z0-9_.,:-]{1,1000}$")  # the names of what an area holds
+CUT = {"text": 2000, "label": 120, "dialog": 120, "within_label": 200, "covers_label": 500, "url": 500}
 ELEMENTS = [
     ("field", "Field"),
     ("button", "Button"),
@@ -127,6 +134,11 @@ class ScreenRemark(models.Model):
     # where in the thing the click was, from its left and its top: 0.5 is the middle (empty: not kept)
     at_x = fields.Float("Clicked across", digits=(4, 3), readonly=True)
     at_y = fields.Float("Clicked down", digits=(4, 3), readonly=True)
+    # an area drawn instead of a click: where it ends (`at_x`, `at_y` where it begins), and what it holds
+    to_x = fields.Float("Area to, across", digits=(4, 3), readonly=True)
+    to_y = fields.Float("Area to, down", digits=(4, 3), readonly=True)
+    covers = fields.Char("In the area (names)", readonly=True)
+    covers_label = fields.Char("In the area", readonly=True)
     url = fields.Char("Address", readonly=True)
     # The place by names, the key remarks are found together by; `place_id` says it to the reader.
     place = fields.Char("Place (names)", compute="_compute_place", store=True, index=True)
@@ -178,6 +190,9 @@ class ScreenRemark(models.Model):
                     kept[key] = round(float(value), 3)
             elif key in NAMES:
                 if isinstance(value, str) and NAME.match(value):
+                    kept[key] = value
+            elif key == "covers":
+                if isinstance(value, str) and COVERS.match(value):
                     kept[key] = value
             elif key == "url":
                 # an address inside Odoo only: "Go there" must never lead elsewhere
@@ -344,8 +359,10 @@ class ScreenRemark(models.Model):
         self.ensure_one()
         spot = {m: self[m] or False for m in ("url", "element", "field", "label", "within", "within_label", "dialog")}
         # an empty fraction reads 0: both at 0 is a remark made before the click was kept
-        if self.at_x or self.at_y:
+        if self.at_x or self.at_y or self.to_x or self.to_y:
             spot.update(at_x=self.at_x, at_y=self.at_y)
+        if self.to_x or self.to_y:
+            spot.update(to_x=self.to_x, to_y=self.to_y)
         return spot
 
     def action_go(self):
@@ -371,6 +388,9 @@ class ScreenRemark(models.Model):
                 "model_name": model_name(self.env, r.record_type) or False,
                 "dialog": r.dialog,
                 "within_label": r.within_label,
+                "covers_label": r.covers_label,
+                "to_x": r.to_x,
+                "to_y": r.to_y,
                 "screen": r.screen,
                 "record": r.record or False,
                 "url": r.url,

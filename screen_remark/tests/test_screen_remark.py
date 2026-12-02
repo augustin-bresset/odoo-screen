@@ -96,6 +96,19 @@ class TestScreenRemark(TransactionCase):
             self.assertFalse(self.make(self.worker, at_x=wrong).at_x, wrong)
         self.assertEqual(self.make(self.worker, at_x=1, at_y=0).at_x, 1)
 
+    def test_an_area_keeps_its_corners_and_what_it_holds(self):
+        names = ",".join(f"field:line_ids.column_{n}" for n in range(20))  # longer than one name may be
+        remark = self.make(self.worker, at_x=0, at_y=0, to_x=0.5, to_y=1, covers=names, covers_label=" Email,  Phone ")
+        self.assertEqual((remark.to_x, remark.to_y, remark.covers, remark.covers_label), (0.5, 1, names, "Email, Phone"))
+        spot = remark._spot()
+        self.assertEqual([spot[m] for m in ("at_x", "at_y", "to_x", "to_y")], [0, 0, 0.5, 1])
+        mine = self.Remark.with_user(self.worker).mine()[0]
+        self.assertEqual((mine["covers_label"], mine["to_x"]), ("Email, Phone", 0.5))
+        dropped = self.make(self.worker, to_x=2, covers="field:<script>")
+        self.assertFalse(dropped.to_x)
+        self.assertFalse(dropped.covers)
+        self.assertNotIn("to_x", dropped._spot())
+
     def test_go_there_shows_the_thing_on_its_screen(self):
         remark = self.make(self.worker, at_x=0.25, at_y=0.5, within="tab:contacts,field:child_ids")
         action = remark.with_user(self.reader).action_go()

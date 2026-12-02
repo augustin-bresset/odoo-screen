@@ -10,6 +10,7 @@
                 <field name="place" optional="hide"/>
                 <field name="label" optional="hide"/>
                 <field name="within_label" optional="hide"/>
+                <field name="covers_label" optional="hide"/>
                 <field name="text"/>
                 <field name="author_id" widget="many2one_avatar_user"/>
                 <field name="blocking" widget="boolean"/>
@@ -58,6 +59,10 @@
                             <field name="dialog" invisible="not dialog"/>
                             <field name="at_x" invisible="not at_x and not at_y"/>
                             <field name="at_y" invisible="not at_x and not at_y"/>
+                            <field name="to_x" invisible="not to_x and not to_y"/>
+                            <field name="to_y" invisible="not to_x and not to_y"/>
+                            <field name="covers_label" invisible="not covers_label"/>
+                            <field name="covers" invisible="not covers"/>
                         </group>
                         <group>
                             <field name="record_type"/>

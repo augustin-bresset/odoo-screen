@@ -372,8 +372,8 @@ msgstr "ชี้สิ่งที่ทำให้คุณติดขัด
 #. module: screen_remark
 #. odoo-javascript
 #: code:addons/screen_remark/static/src/screen_remark.xml:0
-msgid "Point at what troubles you, then click it."
-msgstr "ชี้ไปที่สิ่งที่ทำให้คุณติดขัด แล้วคลิก"
+msgid "Point at what troubles you, then click it, or drag around it."
+msgstr "ชี้ไปที่สิ่งที่ทำให้คุณติดขัด แล้วคลิก หรือลากกรอบรอบสิ่งนั้น"
 
 #. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__element
@@ -795,3 +795,47 @@ msgstr "ตอนนี้ไม่พบ %(what)s บนหน้าจอน�
 #: code:addons/screen_remark/static/src/remark_service.js:0
 msgid "Which one was pointed at is not kept: here is where they are."
 msgstr "ไม่ได้เก็บไว้ว่าชี้ที่รายการใด: นี่คือตำแหน่งของรายการเหล่านั้น"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/words.js:0
+msgid "area"
+msgstr "พื้นที่ที่ตีกรอบ"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "An area"
+msgstr "พื้นที่ที่ตีกรอบ"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "An area of %(label)s"
+msgstr "พื้นที่ใน %(label)s"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "%(area)s: %(covers)s"
+msgstr "%(area)s: %(covers)s"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__to_x
+msgid "Area to, across"
+msgstr "สิ้นสุดพื้นที่ตามความกว้าง"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__to_y
+msgid "Area to, down"
+msgstr "สิ้นสุดพื้นที่ตามความสูง"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__covers
+msgid "In the area (names)"
+msgstr "ในพื้นที่ (ชื่อ)"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__covers_label
+msgid "In the area"
+msgstr "ในพื้นที่"

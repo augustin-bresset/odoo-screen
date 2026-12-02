@@ -3,7 +3,7 @@
     "summary": "Point at what troubles you on a screen, say it, and read the answer",
     "description": """
 Anyone signed in turns on "Remark", points at a field, a button, a column,
-a tab, a menu, a part of a screen or the whole of it, says it in their own
+a tab, a menu, a part of a screen or the whole of it, or drags around an area, says it in their own
 words if they wish, and whether it stops them from working. A role reads
 the remarks, newest first, each with the place it points at, named in the
 reader's language, gives each its kind and answers; the author reads the
@@ -15,7 +15,7 @@ the model, the record, the view, the field, the tab and the list around
 it), never a value shown on the screen. The module changes nothing of
 Odoo: turned off, it is not there.
 """,
-    "version": "20.0.1.3.0",
+    "version": "20.0.1.4.0",
     "category": "Productivity",
     "license": "LGPL-3",
     "author": "augustin-bresset",
