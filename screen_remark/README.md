@@ -23,9 +23,10 @@ reads the remarks and answers them.
   opens a window ("Prices") opens it, and you point at what is inside. The
   click goes to the exact element that was under the pointer. The remark is
   not sent; what you typed stays as a draft of that place, and comes back
-  when you point at it again. It is not offered on the blank of a screen or
-  of a dialog, where a click does nothing. A screen the click opens (a line
-  of a list opens its record) keeps the mode on.
+  when you point at it again. It is offered also where what you pointed at
+  has no name (a line of a table a screen draws itself, said as the window
+  it is in). A screen the click opens (a line of a list opens its record)
+  keeps the mode on.
 - The small arrow next to **Remark** opens **My remarks**: what you sent,
   whether it was read, and the answer. A count says when answers wait.
   **Go there** opens the screen of a remark with the thing outlined (see

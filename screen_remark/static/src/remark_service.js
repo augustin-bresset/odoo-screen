@@ -172,10 +172,13 @@ export const screenRemarkService = {
                 state.panel = null;
                 state.armed = false;
             },
-            /** Whether what is pointed at can be given its click: an element was clicked, not the blank of a screen. */
+            /**
+             * Whether what was pointed at can be given its click: an element was clicked. Also where it
+             * has no name and is said as the screen or the window: a line of a table a suite draws, an
+             * item of a list, may open on a click, and the page does not tell which does.
+             */
             canClick() {
-                const zone = state.zone;
-                return !!zone?.hit?.el?.isConnected && zone.element !== "screen";
+                return !!state.zone?.hit?.el?.isConnected;
             },
             /**
              * "Click": the remark is left (what was typed stays a draft of its place), and the element
