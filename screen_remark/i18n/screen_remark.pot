@@ -837,3 +837,25 @@ msgstr ""
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__covers_label
 msgid "In the area"
 msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "%(said)s (%(context)s)"
+msgstr ""
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_service.js:0
+msgid "The screen did not come back to what it showed then: %(context)s"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__screen_context
+msgid "The screen showed"
+msgstr ""
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__screen_state
+msgid "State of the screen"
+msgstr ""

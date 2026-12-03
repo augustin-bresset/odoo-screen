@@ -837,3 +837,25 @@ msgstr "Dans la zone encadrée (noms)"
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__covers_label
 msgid "In the area"
 msgstr "Dans la zone encadrée"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_panel.js:0
+msgid "%(said)s (%(context)s)"
+msgstr "%(said)s (%(context)s)"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_service.js:0
+msgid "The screen did not come back to what it showed then: %(context)s"
+msgstr "L'écran n'est pas revenu à ce qu'il affichait alors : %(context)s"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__screen_context
+msgid "The screen showed"
+msgstr "L'écran affichait"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__screen_state
+msgid "State of the screen"
+msgstr "État de l'écran"

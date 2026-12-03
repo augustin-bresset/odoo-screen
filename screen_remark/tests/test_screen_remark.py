@@ -109,6 +109,31 @@ class TestScreenRemark(TransactionCase):
         self.assertFalse(dropped.covers)
         self.assertNotIn("to_x", dropped._spot())
 
+    def test_what_the_screen_showed_is_kept_and_given_back(self):
+        state = '{"pdp": {"tab": "labor", "model": 12, "margin": null}}'
+        words = " Model R123 \u203a  Labor "
+        remark = self.make(self.worker, url="/odoo/action-1", screen_context=words, screen_state=state)
+        self.assertEqual(remark.screen_context, "Model R123 \u203a Labor")
+        self.assertEqual(remark.screen_state, '{"pdp":{"margin":null,"model":12,"tab":"labor"}}')
+        spot = remark._spot()
+        self.assertEqual(spot["screen_state"]["pdp"]["model"], 12)
+        self.assertEqual(spot["screen_context"], "Model R123 \u203a Labor")
+        self.assertEqual(self.Remark.with_user(self.worker).mine()[0]["screen_context"], "Model R123 \u203a Labor")
+
+    def test_a_state_holds_ids_flags_and_names_only(self):
+        for state in (
+            "not json",
+            "[1]",
+            "{}",
+            '{"pdp": 1}',
+            '{"pdp": {"typed": "a price of 1 200"}}',
+            '{"pdp": {"weight": 1.5}}',
+            '{"pdp": {"lines": [1]}}',
+            '{"pdp": {"tab": "' + "x" * 65 + '"}}',
+            '{"pdp": {"tab": "' + "x" * 2000 + '"}}',
+        ):
+            self.assertFalse(self.make(self.worker, screen_state=state).screen_state, state)
+
     def test_go_there_shows_the_thing_on_its_screen(self):
         remark = self.make(self.worker, at_x=0.25, at_y=0.5, within="tab:contacts,field:child_ids")
         action = remark.with_user(self.reader).action_go()

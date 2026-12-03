@@ -11,6 +11,7 @@
                 <field name="label" optional="hide"/>
                 <field name="within_label" optional="hide"/>
                 <field name="covers_label" optional="hide"/>
+                <field name="screen_context" optional="show"/>
                 <field name="text"/>
                 <field name="author_id" widget="many2one_avatar_user"/>
                 <field name="blocking" widget="boolean"/>
@@ -52,6 +53,7 @@
                     <group string="Where">
                         <group>
                             <field name="element"/>
+                            <field name="screen_context" invisible="not screen_context"/>
                             <field name="label"/>
                             <field name="field"/>
                             <field name="within_label" invisible="not within_label"/>
@@ -69,6 +71,7 @@
                             <field name="view"/>
                             <field name="record" invisible="not record"/>
                             <field name="screen"/>
+                            <field name="screen_state" invisible="not screen_state"/>
                             <field name="menu"/>
                             <field name="place"/>
                         </group>

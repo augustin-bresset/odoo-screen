@@ -7,6 +7,7 @@ reads remarks moves it on through `action_seen` and `action_done`, which
 stamp who and when.
 """
 
+import json
 import re
 from datetime import timedelta
 
@@ -46,6 +47,8 @@ SENT = (
     "to_y",
     "covers",
     "covers_label",
+    "screen_context",
+    "screen_state",
     "url",
 )
 NAMES = ("screen", "menu", "record_type", "field", "within")  # identifiers of Odoo, or paths of them
@@ -68,7 +71,18 @@ VIEWS = {
 # width and of its height
 AT = ("at_x", "at_y", "to_x", "to_y")
 COVERS = re.compile(r"^[A-Za-z0-9_.,:-]{1,1000}$")  # the names of what an area holds
-CUT = {"text": 2000, "label": 120, "dialog": 120, "within_label": 200, "covers_label": 500, "url": 500}
+# what a screen declares to be shown again: ids, flags and names, never what is typed or read on it
+STATE_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
+MAX_STATE = 1000
+CUT = {
+    "text": 2000,
+    "label": 120,
+    "dialog": 120,
+    "within_label": 200,
+    "covers_label": 500,
+    "screen_context": 300,
+    "url": 500,
+}
 ELEMENTS = [
     ("field", "Field"),
     ("button", "Button"),
@@ -107,6 +121,33 @@ def place_of(values):
     return " / ".join(p for p in parts if p)
 
 
+def state_of(value):
+    """The state a screen declared, `{screen: {member: id, flag or name}}`, written the same way whatever
+    its order; None when it is anything else."""
+    if not isinstance(value, str) or len(value) > MAX_STATE:
+        return None
+    try:
+        state = json.loads(value)
+    except ValueError:
+        return None
+
+    def named(text):
+        return isinstance(text, str) and bool(STATE_NAME.match(text))
+
+    def plain(member):
+        return member is None or isinstance(member, int) or named(member)  # a flag is an int too
+
+    fits = (
+        isinstance(state, dict)
+        and bool(state)
+        and all(
+            named(screen) and isinstance(members, dict) and all(named(n) and plain(m) for n, m in members.items())
+            for screen, members in state.items()
+        )
+    )
+    return json.dumps(state, sort_keys=True, separators=(",", ":")) if fits else None
+
+
 class ScreenRemark(models.Model):
     _name = "screen.remark"
     _description = "Remark on a screen"
@@ -139,6 +180,9 @@ class ScreenRemark(models.Model):
     to_y = fields.Float("Area to, down", digits=(4, 3), readonly=True)
     covers = fields.Char("In the area (names)", readonly=True)
     covers_label = fields.Char("In the area", readonly=True)
+    # what the screen said it showed (a record it loaded, a tab, a line), and what shows it again
+    screen_context = fields.Char("The screen showed", readonly=True)
+    screen_state = fields.Char("State of the screen", readonly=True)
     url = fields.Char("Address", readonly=True)
     # The place by names, the key remarks are found together by; `place_id` says it to the reader.
     place = fields.Char("Place (names)", compute="_compute_place", store=True, index=True)
@@ -191,6 +235,10 @@ class ScreenRemark(models.Model):
             elif key in NAMES:
                 if isinstance(value, str) and NAME.match(value):
                     kept[key] = value
+            elif key == "screen_state":
+                state = state_of(value)
+                if state:
+                    kept[key] = state
             elif key == "covers":
                 if isinstance(value, str) and COVERS.match(value):
                     kept[key] = value
@@ -358,6 +406,8 @@ class ScreenRemark(models.Model):
         """What the page needs to show where the remark points: the address, and the thing by its names."""
         self.ensure_one()
         spot = {m: self[m] or False for m in ("url", "element", "field", "label", "within", "within_label", "dialog")}
+        if self.screen_state:
+            spot.update(screen_state=json.loads(self.screen_state), screen_context=self.screen_context or False)
         # an empty fraction reads 0: both at 0 is a remark made before the click was kept
         if self.at_x or self.at_y or self.to_x or self.to_y:
             spot.update(at_x=self.at_x, at_y=self.at_y)
@@ -389,6 +439,7 @@ class ScreenRemark(models.Model):
                 "dialog": r.dialog,
                 "within_label": r.within_label,
                 "covers_label": r.covers_label,
+                "screen_context": r.screen_context,
                 "to_x": r.to_x,
                 "to_y": r.to_y,
                 "screen": r.screen,

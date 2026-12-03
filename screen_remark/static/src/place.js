@@ -9,13 +9,13 @@
  * a zone a suite named) is kept beside it.
  */
 
+import { AROUND, contextOf } from "./context";
 import { dialogOf } from "./zone";
 
 const MAX_URL = 500;
 const MAX_COVERS = 1000; // characters of names, and of labels, of what an area holds
 const MAX_COVERS_LABEL = 500;
 const NAME = /^[A-Za-z0-9_.:-]+$/; // what the server keeps of a name; a comma parts two of them
-export const AROUND = " \u203a "; // between the labels of what is around a thing, outermost first
 
 /** What is around a thing, by name for the keeper: `tab:lines,field:line_ids`; what has no name is left out. */
 export function namesOf(within) {
@@ -112,12 +112,19 @@ export function placeOf(shown, zone, url = window.location.pathname + window.loc
             place.covers_label = joined(said, ", ", MAX_COVERS_LABEL);
         }
     }
+    if (zone) {
+        // what the screen says it shows: a record it loaded, a tab it draws, the line pointed at
+        Object.assign(place, contextOf(zone.area ? zone.el : zone.hit?.el || zone.el));
+    }
     // What tells this place from another on the same screen: two things may share a label.
     const members = ["screen", "record_type", "view", "dialog", "element", "field", "within", "label"];
     let key = members.map((member) => place[member] || "").join("|");
     if (zone?.area) {
         // what is typed about an area is not what is typed about the part it is in
         key += `|area|${place.covers || place.covers_label || ""}`;
+    }
+    if (place.screen_context) {
+        key += `|${place.screen_context}`; // typed about one record, not offered again on another
     }
     return { place, screenName: screenName ? String(screenName) : null, key };
 }

@@ -6,6 +6,7 @@
 
 import { _t } from "@web/core/l10n/translation";
 import { clickOn } from "./click";
+import { RESTORE, shows } from "./context";
 import { findSpot, openTabOf } from "./find";
 import { browser, registry, SCREEN_SHOWN, sharedState, shownNow } from "./odoo";
 import { placeOf } from "./place";
@@ -20,6 +21,7 @@ const GO = "screen_remark:go";
 const LOOK_EVERY = 150; // ms between two looks for the thing, while the screen is drawn
 const SETTLE = 1500; // ms after which a thing found with something else around it is shown all the same
 const GIVE_UP = 5000; // ms after which the thing is said not to be there
+const COME_BACK = 20000; // ms given to the screen to show again what it showed (it loads a record)
 const UNLOADED = 3000; // ms after which the thing is looked for, if the screen never says it is drawn
 
 function here() {
@@ -74,8 +76,14 @@ export const screenRemarkService = {
             state.panel = null;
         }
 
-        /** Show where `spot` points, as it was found (null: not found). */
-        function show(spot, found) {
+        /** Show where `spot` points, as it was found (null: not found); `note` when there is a reason to say. */
+        function show(spot, found, note) {
+            // what the screen did not take is not left for a later opening of it
+            try {
+                browser.sessionStorage.removeItem(RESTORE);
+            } catch {
+                // nothing kept in this tab
+            }
             const zone = found ? worded(found.zone) : null;
             if (zone) {
                 const r = zone.el.getBoundingClientRect();
@@ -92,19 +100,34 @@ export const screenRemarkService = {
                 dot: clicked ? { x: spot.at_x, y: spot.at_y } : null,
                 label: zone?.label || spot.label || null,
                 kind: ELEMENT_WORDS[zone?.area ? "area" : spot.element] || "",
-                note: noteOf(spot, found),
+                note: note || noteOf(spot, found),
                 where: here(),
             };
         }
 
         /** Look for the thing `spot` points at, while the screen is drawn: the tab it is in opened first. */
         function seek(spot) {
-            const began = Date.now();
+            let began = Date.now();
+            let back = !spot.screen_state; // whether the screen shows again what it showed
             const opened = new Set();
             let best = null;
             const look = () => {
                 if (state.on) {
                     return; // a remark is being made: the spot would be in the way
+                }
+                if (!back) {
+                    if (shows(spot.screen_state)) {
+                        back = true;
+                        began = Date.now();
+                    } else if (Date.now() - began < COME_BACK) {
+                        return browser.setTimeout(look, LOOK_EVERY);
+                    } else {
+                        // nothing is outlined: the thing found now could be another record's
+                        const note = _t("The screen did not come back to what it showed then: %(context)s", {
+                            context: spot.screen_context || "",
+                        });
+                        return show(spot, null, note);
+                    }
                 }
                 if (spot.dialog) {
                     return show(spot, null);
@@ -238,6 +261,12 @@ export const screenRemarkService = {
                 }
                 try {
                     browser.sessionStorage.setItem(GO, JSON.stringify(spot));
+                    // for the screen itself, which reads it as it is set up
+                    if (spot.screen_state) {
+                        browser.sessionStorage.setItem(RESTORE, JSON.stringify(spot.screen_state));
+                    } else {
+                        browser.sessionStorage.removeItem(RESTORE);
+                    }
                 } catch {
                     // the screen opens all the same, without its spot
                 }

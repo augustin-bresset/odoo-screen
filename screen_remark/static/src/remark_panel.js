@@ -52,6 +52,12 @@ function thingOf(place) {
  * in the page, and the screen. "The column Amount, in Pieces, on Lots".
  */
 export function sentenceOf(place, screenName) {
+    const said = pointedOf(place, screenName);
+    // what the screen said it showed: "..., on PDP (Model R123 › Labor)"
+    return place.screen_context ? _t("%(said)s (%(context)s)", { said, context: place.screen_context }) : said;
+}
+
+function pointedOf(place, screenName) {
     const on = place.dialog || screenName || "";
     if (place.to_x || place.to_y) {
         return areaSentence(place, on);

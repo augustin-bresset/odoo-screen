@@ -74,6 +74,10 @@ label Odoo does not know (a button, a zone) are said as the first author
 read them. The names the place is kept by (`res.partner / form /
 child_ids.email`) are in the column **Place (names)**, hidden by default.
 
+Where a screen declared what it showed ("Model R123 › Labor", see
+below), the remark says it, and **Go there** has the screen show it again
+before outlining the thing.
+
 For an area, **Go there** draws the rectangle again in the part of the
 screen that held it; where that part is laid out differently now, it is
 only near. The form of the remark lists what was in it.
@@ -105,7 +109,11 @@ what it holds, the author's words, whether it stops them, the
 author's groups, and when. The sentence the author reads says the same:
 "The column Amount, in Pieces, on Lots".
 
-Never a value shown on the screen. A part of a screen that shows only
+A screen may also declare what it shows (see below): those words, and the
+state that shows it again, are kept as the screen gave them. The state
+holds ids, flags and names only.
+
+Apart from what a screen declares, never a value shown on the screen. A part of a screen that shows only
 values (a card, a line, the path at the top, the name of the person in the
 bar) is said in the module's own words ("A card"), under a name of the
 module (`web.card`, `web.row`, `web.breadcrumb`...). The server sets the
@@ -148,6 +156,33 @@ To be precise there, name the zones people work in:
 - A label is its field: by `for`, by wrapping the field, or drawn beside it.
 - Start with the zones people work in all day; a screen left unmarked still
   receives remarks.
+
+### A screen that loads things by itself
+
+The address of a screen drawn by a module does not say which record it
+loaded or which of its own tabs is open. It can say so, with two
+attributes, and without depending on this module:
+
+```xml
+<div class="o_queue" t-att-data-remark-where="this.remarkWhere" t-att-data-remark-state="this.remarkState">
+    <tr t-foreach="this.lines" t-as="line" t-key="line.id" t-attf-data-remark-where="Line {{ line_index + 1 }}">
+```
+
+- `data-remark-where`: the words the person reads, translated by the
+  screen ("Lot L42 › Pieces"). On the screen's root, and on a part of it
+  that is worth naming (a line of a table): they are joined, outermost
+  first, and said after the remark's sentence.
+- `data-remark-state`: JSON, `{"workshop.queue": {"lot": 42, "tab": "pieces"}}`,
+  one key by screen, holding ids, flags and names (64 characters at most,
+  letters, digits, `.`, `_`, `-`). The server drops anything else: never
+  put there what is typed or read on the screen.
+- Declare neither while the screen is loading: declare them once what
+  they say is drawn.
+- **Go there** leaves the state in `sessionStorage` under
+  `screen_remark:restore`, then opens the screen. Read it in `setup()`,
+  keep your own key, show what it says. The thing is outlined once the
+  screen declares that state again; after 20 seconds, a note says it did
+  not come back (a record deleted since), and nothing is outlined.
 
 ## Languages
 
