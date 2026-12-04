@@ -5,6 +5,7 @@
         <field name="model">screen.remark</field>
         <field name="arch" type="xml">
             <list create="false" edit="false" delete="false" decoration-muted="state == 'done'" decoration-bf="blocking and state != 'done'">
+                <field name="id" string="#"/>
                 <field name="time"/>
                 <field name="place_id" options="{'no_open': True}"/>
                 <field name="place" optional="hide"/>
@@ -37,6 +38,7 @@
                 </header>
                 <sheet>
                     <div class="oe_title">
+                        <h2 class="text-muted">#<field name="id" class="oe_inline"/></h2>
                         <h1><field name="place_id" options="{'no_open': True}"/></h1>
                     </div>
                     <group>
@@ -101,6 +103,7 @@
                 <field name="blocking"/>
                 <templates>
                     <t t-name="card">
+                        <span class="text-muted small">#<field name="id"/></span>
                         <field name="place_id" class="fw-bold"/>
                         <field name="time" class="text-muted small"/>
                         <field name="text"/>
@@ -119,6 +122,7 @@
         <field name="model">screen.remark</field>
         <field name="arch" type="xml">
             <search>
+                <field name="id" string="#"/>
                 <field name="place_id"/>
                 <field name="place"/>
                 <field name="label"/>

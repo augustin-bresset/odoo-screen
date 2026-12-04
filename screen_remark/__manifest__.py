@@ -19,7 +19,7 @@ the line of a table pointed at. Those who answer make their own list of
 types of remarks. The module changes nothing of
 Odoo: turned off, it is not there.
 """,
-    "version": "20.0.1.7.0",
+    "version": "20.0.1.7.1",
     "category": "Productivity",
     "license": "LGPL-3",
     "author": "augustin-bresset",

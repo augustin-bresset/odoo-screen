@@ -95,7 +95,7 @@
                                     <strong t-out="r.sentence"/>
                                     <span class="o_screen_remark_state" t-att-data-state="r.state" t-out="this.words[r.state]"/>
                                 </div>
-                                <div class="text-muted small" t-out="r.when"/>
+                                <div class="text-muted small">#<t t-out="r.id"/> · <t t-out="r.when"/></div>
                                 <p t-if="r.text" class="mb-1" t-out="r.text"/>
                                 <details t-if="r.screen_values" class="o_screen_remark_values">
                                     <summary class="small">Values then</summary>

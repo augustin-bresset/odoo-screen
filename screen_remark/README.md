@@ -38,6 +38,8 @@ reads the remarks and answers them.
   has no name (a line of a table a screen draws itself, said as the window
   it is in). A screen the click opens (a line of a list opens its record)
   keeps the mode on.
+- Each remark has a number, shown with `#` in the lists, the search, its
+  page and My remarks: the way to name one in a message.
 - The small arrow next to **Remark** opens **My remarks**: what you sent,
   whether it was read, and the answer. A count says when answers wait.
   **Go there** opens the screen of a remark with the thing outlined (see
