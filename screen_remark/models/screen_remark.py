@@ -9,6 +9,7 @@ stamp who and when.
 
 import json
 import re
+import uuid
 from datetime import timedelta
 
 from odoo import _, api, fields, models
@@ -49,6 +50,7 @@ SENT = (
     "covers_label",
     "screen_context",
     "screen_state",
+    "screen_values",
     "url",
 )
 NAMES = ("screen", "menu", "record_type", "field", "within")  # identifiers of Odoo, or paths of them
@@ -74,6 +76,10 @@ COVERS = re.compile(r"^[A-Za-z0-9_.,:-]{1,1000}$")  # the names of what an area 
 # what a screen declares to be shown again: ids, flags and names, never what is typed or read on it
 STATE_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 MAX_STATE = 1000
+# the values the page showed, as lines of text: how many, how long each, how long in all
+MAX_VALUE_LINES = 80
+MAX_VALUE_LINE = 200
+MAX_VALUES = 4000
 CUT = {
     "text": 2000,
     "label": 120,
@@ -91,12 +97,6 @@ ELEMENTS = [
     ("menu", "Menu"),
     ("zone", "Zone"),
     ("screen", "Screen"),
-]
-KINDS = [
-    ("unclear", "Unclear"),
-    ("missing", "Missing"),
-    ("wrong", "Wrong"),
-    ("idea", "Idea"),
 ]
 STATES = [("received", "Received"), ("seen", "Seen"), ("done", "Done")]
 READER = "screen_remark.group_remark_reader"
@@ -148,6 +148,60 @@ def state_of(value):
     return json.dumps(state, sort_keys=True, separators=(",", ":")) if fits else None
 
 
+def values_of(value):
+    """The lines of the values a screen showed, cleaned and cut, their indent kept; None when there is none."""
+    if not isinstance(value, str):
+        return None
+    lines = []
+    for line in value[: 2 * MAX_VALUES].split("\n")[:MAX_VALUE_LINES]:
+        words = " ".join("".join(c for c in line if c.isprintable() or c.isspace()).split())
+        if words:
+            lines.append(("  " if line.startswith("  ") else "") + words[:MAX_VALUE_LINE])
+    return "\n".join(lines)[:MAX_VALUES] or None
+
+
+class ScreenRemarkKind(models.Model):
+    """The types a remark is given by those who answer; they make their own list."""
+
+    _name = "screen.remark.kind"
+    _description = "Type of remark"
+    _order = "sequence, id"
+
+    name = fields.Char("Name", required=True, translate=True)
+    # what remarks keep: it does not change when the type is renamed or translated
+    code = fields.Char("Code", readonly=True, copy=False)
+    sequence = fields.Integer("Sequence", default=10)
+    active = fields.Boolean("Offered", default=True)
+
+    _code_unique = models.Constraint("unique(code)", "Two types of remark have the same code.")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get("code"):
+                said = re.sub(r"[^a-z0-9]+", "_", str(vals.get("name", "")).lower()).strip("_")[:30]
+                taken = said and self.with_context(active_test=False).search_count([("code", "=", said)])
+                vals["code"] = said if said and not taken else f"{said or 'type'}_{uuid.uuid4().hex[:8]}"
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if "code" in vals:
+            raise UserError(_("The code of a type of remark does not change."))
+        return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _keep_the_used_ones(self):
+        used = self.env["screen.remark"].sudo().search_count([("kind", "in", self.mapped("code"))], limit=1)
+        if used:
+            raise UserError(_("Remarks have this type: stop offering it instead of deleting it."))
+
+    @api.model
+    def _choices(self, offered=False):
+        """`(code, name)` of every type, or of those offered only."""
+        every = self.sudo().with_context(active_test=offered)
+        return [(kind.code, kind.name) for kind in every.search([])]
+
+
 class ScreenRemark(models.Model):
     _name = "screen.remark"
     _description = "Remark on a screen"
@@ -184,19 +238,25 @@ class ScreenRemark(models.Model):
     screen_context = fields.Char("The screen showed", readonly=True)
     screen_state = fields.Char("State of the screen", readonly=True)
     url = fields.Char("Address", readonly=True)
+    # the fields the page showed when it was pointed at, as text: for the author and those who answer
+    screen_values = fields.Text("Values shown then", readonly=True)
     # The place by names, the key remarks are found together by; `place_id` says it to the reader.
     place = fields.Char("Place (names)", compute="_compute_place", store=True, index=True)
     place_id = fields.Many2one("screen.remark.place", "Place", readonly=True, index=True, ondelete="restrict")
     stops = fields.Integer("Stop their author", compute="_compute_stops", store=True, aggregator="sum")
 
     state = fields.Selection(STATES, "State", required=True, default="received", readonly=True, index=True)
-    kind = fields.Selection(KINDS, "Kind", readonly=True)
+    kind = fields.Selection("_kind_choices", "Kind", readonly=True)
     seen_by = fields.Many2one("res.users", "Seen by", readonly=True, ondelete="set null")
     seen_at = fields.Datetime("Seen on", readonly=True)
     done_by = fields.Many2one("res.users", "Dealt with by", readonly=True, ondelete="set null")
     done_at = fields.Datetime("Dealt with on", readonly=True)
     answer = fields.Text("Answer", readonly=True)
     answer_read = fields.Boolean("Answer read", readonly=True)
+
+    @api.model
+    def _kind_choices(self):
+        return self.env["screen.remark.kind"]._choices()  # all of them: an old remark keeps its type
 
     @api.depends("record_type", "view", "field", "screen", "label", "within", "element", "dialog")
     def _compute_place(self):
@@ -235,6 +295,10 @@ class ScreenRemark(models.Model):
             elif key in NAMES:
                 if isinstance(value, str) and NAME.match(value):
                     kept[key] = value
+            elif key == "screen_values":
+                values = values_of(value)
+                if values:
+                    kept[key] = values
             elif key == "screen_state":
                 state = state_of(value)
                 if state:
@@ -350,7 +414,7 @@ class ScreenRemark(models.Model):
     def _kind(self, kind):
         if kind in (None, False, ""):
             return None
-        if kind not in dict(KINDS):
+        if kind not in dict(self._kind_choices()):
             raise UserError(_("Unknown kind of remark: %s", kind))
         return kind
 
@@ -391,6 +455,11 @@ class ScreenRemark(models.Model):
         self.sudo().filtered("answer").write({"answer_read": True})
         return True
 
+    @api.model
+    def _offered(self, kind):
+        """The type, if it is still offered."""
+        return kind if kind in dict(self.env["screen.remark.kind"]._choices(offered=True)) else False
+
     def action_answer(self):
         """Open the answer, to give the kind and say what is done."""
         self._check_reader()
@@ -399,7 +468,7 @@ class ScreenRemark(models.Model):
             "res_model": "screen.remark.answer",
             "view_mode": "form",
             "target": "new",
-            "context": {"default_remark_ids": self.ids, "default_kind": self[:1].kind},
+            "context": {"default_remark_ids": self.ids, "default_kind": self._offered(self[:1].kind)},
         }
 
     def _spot(self):
@@ -440,6 +509,7 @@ class ScreenRemark(models.Model):
                 "within_label": r.within_label,
                 "covers_label": r.covers_label,
                 "screen_context": r.screen_context,
+                "screen_values": r.screen_values,
                 "to_x": r.to_x,
                 "to_y": r.to_y,
                 "screen": r.screen,
@@ -490,8 +560,12 @@ class ScreenRemarkAnswer(models.TransientModel):
     _description = "Answer to remarks"
 
     remark_ids = fields.Many2many("screen.remark", string="Remarks")
-    kind = fields.Selection(KINDS, "Kind")
+    kind = fields.Selection("_kind_choices", "Kind")
     answer = fields.Text("Answer", help="The author reads it in My remarks.")
+
+    @api.model
+    def _kind_choices(self):
+        return self.env["screen.remark.kind"]._choices(offered=True)
 
     def action_seen(self):
         self.remark_ids.action_seen(self.kind)

@@ -50,6 +50,7 @@
         <div class="o_screen_remark o_screen_remark_panel shadow" t-att-class="{ o_sheet: this.position.sheet }"
              t-att-style="this.style" role="dialog" aria-label="Remark">
             <p class="o_screen_remark_sentence" t-out="this.sentence"/>
+            <p class="o_screen_remark_values_note">The values shown on this screen go with your remark.</p>
             <textarea t-ref="this.textarea" class="form-control" rows="4" t-att-maxlength="this.maxText"
                       placeholder="Say it in your own words (optional)"
                       t-att-value="this.local.text" t-on-input="(ev) => this.onInput(ev)"/>
@@ -96,6 +97,10 @@
                                 </div>
                                 <div class="text-muted small" t-out="r.when"/>
                                 <p t-if="r.text" class="mb-1" t-out="r.text"/>
+                                <details t-if="r.screen_values" class="o_screen_remark_values">
+                                    <summary class="small">Values then</summary>
+                                    <pre t-out="r.screen_values"/>
+                                </details>
                                 <p t-if="r.answer" class="o_screen_remark_answer mb-1" t-out="r.answer"/>
                                 <button t-if="r.url" type="button" class="btn btn-link btn-sm p-0" t-on-click="() => this.go(r)">Go there</button>
                             </li>

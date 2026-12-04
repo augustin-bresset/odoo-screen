@@ -10,7 +10,7 @@
  */
 
 import { namesOf } from "./place";
-import { BARE, OWN, PARTS, SECTION, thingAt } from "./zone";
+import { BARE, dialogOf, OWN, PARTS, SECTION, thingAt } from "./zone";
 
 // The parts a screen has many of: which one was pointed at is not kept (it would be a value), only where they are.
 const MANY = {
@@ -76,12 +76,14 @@ function screenZone() {
  * The thing `spot` points at, on the screen as it is drawn now:
  * `{zone, exact}` when found (`exact`: with all that was around it), `{zone,
  * many}` when only where it is can be found (a line of a list, a card),
- * null when it is not there. A thing in a dialog is never found: a dialog
- * is not open after the screen is opened again.
+ * null when it is not there.
  *
  * `spot` is as the server gives it: `{element, field, label, within, dialog}`,
  * and for an area `{at_x, at_y, to_x, to_y}`: the area is then drawn again in
  * the thing found (not in one of many).
+ *
+ * A thing of a dialog is looked for in the dialog of the same title only, and
+ * found when the screen opens that dialog again (a state it declared).
  */
 export function findSpot(spot) {
     const found = findThing(spot);
@@ -92,17 +94,20 @@ export function findSpot(spot) {
 }
 
 function findThing(spot) {
-    if (!spot || spot.dialog) {
+    if (!spot) {
         return null;
     }
     if (spot.element === "screen") {
+        if (spot.dialog) {
+            return null; // the whole of a dialog is not outlined
+        }
         const zone = screenZone();
         return zone && { zone, exact: true };
     }
     const selector = candidatesOf(spot);
     const said = [];
     for (const el of selector ? document.querySelectorAll(selector) : []) {
-        if (!shown(el)) {
+        if (!shown(el) || (spot.dialog && dialogOf(el) !== spot.dialog)) {
             continue;
         }
         const zone = thingAt(el);

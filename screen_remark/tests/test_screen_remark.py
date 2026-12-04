@@ -440,3 +440,41 @@ class TestScreenRemark(TransactionCase):
         self.assertEqual(len(counts), 2)
         self.assertEqual(counts[0], counts[1])
         self.assertTrue(all(not m["remarks"] for m in self.sent_to(self.reader)))
+
+    # --- The values shown then ------------------------------------------------
+
+    def test_the_values_shown_are_kept_cleaned_and_cut(self):
+        said = "Open: Merged\n  Barcode:   TRI26069 \n\n  Qty: 1\x00\n"
+        remark = self.make(self.worker, screen_values=said)
+        self.assertEqual(remark.screen_values, "Open: Merged\n  Barcode: TRI26069\n  Qty: 1")
+        self.assertEqual(self.Remark.with_user(self.worker).mine()[0]["screen_values"], remark.screen_values)
+        long = self.make(self.worker, screen_values="\n".join("x" * 500 for _ in range(200))).screen_values
+        self.assertLessEqual(len(long), 4000)
+        self.assertLessEqual(max(map(len, long.split("\n"))), 200)
+        self.assertFalse(self.make(self.worker, screen_values=12).screen_values)
+        with self.assertRaises(AccessError):
+            remark.with_user(self.other).read(["screen_values"])
+
+    # --- The types of remarks -------------------------------------------------
+
+    def test_those_who_answer_make_the_list_of_types(self):
+        Kind = self.env["screen.remark.kind"]
+        with self.assertRaises(AccessError):
+            Kind.with_user(self.worker).create({"name": "Slow"})
+        slow = Kind.with_user(self.reader).create({"name": "Too slow"})
+        self.assertEqual(slow.code, "too_slow")
+        self.assertNotEqual(Kind.with_user(self.reader).create({"name": "Too slow"}).code, "too_slow")
+        remark = self.make(self.worker)
+        remark.with_user(self.reader).action_seen(kind="too_slow")
+        slow.with_user(self.reader).name = "Slow screen"
+        self.assertEqual(remark.kind, "too_slow")
+        self.assertEqual(dict(self.Remark.fields_get(["kind"])["kind"]["selection"])["too_slow"], "Slow screen")
+        with self.assertRaises(UserError):
+            slow.with_user(self.reader).unlink()
+        with self.assertRaises(UserError):
+            slow.with_user(self.reader).code = "other"
+        slow.with_user(self.reader).active = False
+        answer = self.env["screen.remark.answer"].with_user(self.reader)
+        self.assertNotIn("too_slow", dict(answer.fields_get(["kind"])["kind"]["selection"]))
+        self.assertEqual(remark.kind, "too_slow")
+        self.assertFalse(remark.with_user(self.reader).action_answer()["context"]["default_kind"])

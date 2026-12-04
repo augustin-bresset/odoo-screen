@@ -111,7 +111,7 @@ function pathOf(el, name) {
  * (tooltips, marks) and without what is not shown. Words drawn in separate
  * blocks are kept apart.
  */
-function textOf(el) {
+export function textOf(el) {
     if (!el) {
         return null;
     }
@@ -162,7 +162,7 @@ function labelFor(id) {
 }
 
 /** The label of a field, as an element: the one that points to it, else the one of its row in a form. */
-function fieldLabel(el) {
+export function fieldLabel(el) {
     const withId = el.id ? el : el.querySelector("[id]");
     const found = labelFor(withId?.id);
     if (found) {
@@ -354,7 +354,7 @@ function isBare(el) {
 }
 
 /** How a bare control is labelled: `{label, also}`, `also` being the element that holds the label, if one does. */
-function controlLabel(el) {
+export function controlLabel(el) {
     if (el.dataset.label) {
         return { label: clean(el.dataset.label) };
     }

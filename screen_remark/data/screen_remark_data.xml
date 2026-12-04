@@ -12,6 +12,28 @@
             <field name="value">365</field>
         </record>
 
+        <!-- The types of remarks to begin with; those who answer rename them, add to them, stop offering some. -->
+        <record id="kind_unclear" model="screen.remark.kind">
+            <field name="name">Unclear</field>
+            <field name="code">unclear</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="kind_missing" model="screen.remark.kind">
+            <field name="name">Missing</field>
+            <field name="code">missing</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="kind_wrong" model="screen.remark.kind">
+            <field name="name">Wrong</field>
+            <field name="code">wrong</field>
+            <field name="sequence">3</field>
+        </record>
+        <record id="kind_idea" model="screen.remark.kind">
+            <field name="name">Idea</field>
+            <field name="code">idea</field>
+            <field name="sequence">4</field>
+        </record>
+
         <record id="cron_purge_done" model="ir.cron">
             <field name="name">Remarks: forget those dealt with long ago</field>
             <field name="model_id" ref="model_screen_remark"/>

@@ -209,6 +209,7 @@ msgstr ""
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__kind__idea
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark_answer__kind__idea
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+#: model:screen.remark.kind,name:screen_remark.kind_idea
 msgid "Idea"
 msgstr "Idée"
 
@@ -290,6 +291,7 @@ msgstr "Menu"
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__kind__missing
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark_answer__kind__missing
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+#: model:screen.remark.kind,name:screen_remark.kind_missing
 msgid "Missing"
 msgstr "Manque"
 
@@ -658,6 +660,7 @@ msgstr "Écrit plus tôt, pas envoyé."
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__kind__unclear
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark_answer__kind__unclear
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+#: model:screen.remark.kind,name:screen_remark.kind_unclear
 msgid "Unclear"
 msgstr "Pas clair"
 
@@ -692,6 +695,7 @@ msgstr "Où"
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark__kind__wrong
 #: model:ir.model.fields.selection,name:screen_remark.selection__screen_remark_answer__kind__wrong
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
+#: model:screen.remark.kind,name:screen_remark.kind_wrong
 msgid "Wrong"
 msgstr "Faux"
 
@@ -859,3 +863,110 @@ msgstr "L'écran affichait"
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__screen_state
 msgid "State of the screen"
 msgstr "État de l'écran"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "The values shown on this screen go with your remark."
+msgstr "Les valeurs affichées sur cet écran partent avec votre remarque."
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/screen_remark.xml:0
+msgid "Values then"
+msgstr "Valeurs à ce moment-là"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/values.js:0
+msgid "yes"
+msgstr "oui"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/values.js:0
+msgid "no"
+msgstr "non"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/values.js:0
+msgid "Open: %s"
+msgstr "Ouvert : %s"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/values.js:0
+msgid "Line pointed at"
+msgstr "Ligne pointée"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/values.js:0
+msgid "Fields"
+msgstr "Champs"
+
+#. module: screen_remark
+#. odoo-javascript
+#: code:addons/screen_remark/static/src/values.js:0
+msgid "Messages"
+msgstr "Messages"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark__screen_values
+#: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_form
+msgid "Values shown then"
+msgstr "Valeurs affichées à ce moment-là"
+
+#. module: screen_remark
+#: model:ir.model,name:screen_remark.model_screen_remark_kind
+msgid "Type of remark"
+msgstr "Type de remarque"
+
+#. module: screen_remark
+#: model:ir.actions.act_window,name:screen_remark.action_screen_remark_kind
+#: model:ir.ui.menu,name:screen_remark.menu_screen_remark_kind
+msgid "Types of remarks"
+msgstr "Types de remarques"
+
+#. module: screen_remark
+#: model:ir.ui.menu,name:screen_remark.menu_screen_remark_settings
+msgid "Settings"
+msgstr "Réglages"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_kind__name
+msgid "Name"
+msgstr "Nom"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_kind__code
+msgid "Code"
+msgstr "Code"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_kind__sequence
+msgid "Sequence"
+msgstr "Séquence"
+
+#. module: screen_remark
+#: model:ir.model.fields,field_description:screen_remark.field_screen_remark_kind__active
+msgid "Offered"
+msgstr "Proposé"
+
+#. module: screen_remark
+#: model:ir.model.constraint,message:screen_remark.constraint_screen_remark_kind_code_unique
+msgid "Two types of remark have the same code."
+msgstr "Deux types de remarque ont le même code."
+
+#. module: screen_remark
+#. odoo-python
+#: code:addons/screen_remark/models/screen_remark.py:0
+msgid "The code of a type of remark does not change."
+msgstr "Le code d'un type de remarque ne change pas."
+
+#. module: screen_remark
+#. odoo-python
+#: code:addons/screen_remark/models/screen_remark.py:0
+msgid "Remarks have this type: stop offering it instead of deleting it."
+msgstr "Des remarques ont ce type : cessez de le proposer au lieu de le supprimer."

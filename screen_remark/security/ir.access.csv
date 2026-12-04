@@ -2,4 +2,5 @@ id,name,model_id,group_id/id,operation,domain
 access_screen_remark_own,"Remarks: one's own",screen.remark,base.group_user,cr,"[('author_id', '=', user.id)]"
 access_screen_remark_reader,"Remarks: all, for those who answer",screen.remark,group_remark_reader,r,
 access_screen_remark_answer_reader,"Answers to remarks: for those who answer",screen.remark.answer,group_remark_reader,crud,
+access_screen_remark_kind_reader,"Types of remarks: for those who answer",screen.remark.kind,group_remark_reader,crud,
 access_screen_remark_place_reader,"Places of remarks: for those who answer",screen.remark.place,group_remark_reader,r,

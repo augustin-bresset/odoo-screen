@@ -87,8 +87,9 @@ points at, found again by its names; the tab it is in is opened, and the
 page scrolls to it. A point shows where the click was in it, on a thing
 large enough to need one (a screen, a zone, a long field); a column is
 outlined by its header, without a point. When the thing cannot be shown, a
-note at the top says why: it was in a dialog (a dialog cannot be opened
-again; its title is given), it is not on the screen now (it may show only
+note at the top says why: it was in a dialog that is not open (its title
+is given; a screen that declares its state may open it again, and the thing
+is then outlined in it), it is not on the screen now (it may show only
 in some cases), or it is one of many (a line, a card: which one is not
 kept, so the list or the board is outlined). A thing without a name is
 found again by its label, so only on a screen in its author's language.
@@ -113,13 +114,33 @@ A screen may also declare what it shows (see below): those words, and the
 state that shows it again, are kept as the screen gave them. The state
 holds ids, flags and names only.
 
-Apart from what a screen declares, never a value shown on the screen. A part of a screen that shows only
+Apart from what a screen declares and the values below, never a value shown
+on the screen: not in the place, its words or its label. A part of a screen that shows only
 values (a card, a line, the path at the top, the name of the person in the
 bar) is said in the module's own words ("A card"), under a name of the
 module (`web.card`, `web.row`, `web.breadcrumb`...). The server sets the
 author, the instant and the groups; it drops what does not pass its checks
 (an address must stay inside Odoo) and refuses more than 20 remarks a
 minute from one person (`screen_remark.per_minute`).
+
+### The values shown then
+
+With the remark goes what the page showed when it was pointed at, as lines
+of text (`screen_values`): the title and the tabs open, the line of a table
+pointed at (that line only), the fields with their values, those typed and
+not saved too, the messages. It works on any screen, with nothing for the
+screen to do; what a screen draws in a way of its own may be missed.
+
+No password and no hidden field is read. The author and those who answer
+read these values, and no one else, so those who answer may read there what
+Odoo would not show them. It is cut at 80 lines and 4000 characters, and
+kept as long as the remark.
+
+### The types of remarks
+
+Those who answer give each remark a type. They make their own list under
+Remarks, Settings: add, rename, order, stop offering. A type remarks have
+cannot be deleted; the remarks keep its code.
 
 Remarks dealt with are deleted after 365 days
 (`screen_remark.keep_done_days`, 0 keeps them).

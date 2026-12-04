@@ -10,6 +10,7 @@ import { RESTORE, shows } from "./context";
 import { findSpot, openTabOf } from "./find";
 import { browser, registry, SCREEN_SHOWN, sharedState, shownNow } from "./odoo";
 import { placeOf } from "./place";
+import { valuesShown } from "./values";
 import { ELEMENT_WORDS, worded } from "./words";
 import { forget } from "./zone";
 
@@ -41,7 +42,7 @@ function leftToShow() {
 
 /** The note said with a spot: why it is not shown, or what it does not tell. */
 function noteOf(spot, found) {
-    if (spot.dialog) {
+    if (spot.dialog && !found) {
         return _t("This was pointed at in the dialog %(dialog)s: open it to see where.", { dialog: spot.dialog });
     }
     if (!found) {
@@ -69,8 +70,20 @@ export const screenRemarkService = {
         });
 
         let clickedAt = 0; // when "Click" gave the page its click
+        let values = ""; // what the page showed when the panel opened
+
+        /** The values on the page now; a remark is made all the same without them. */
+        function readValues(zone) {
+            try {
+                return valuesShown(zone);
+            } catch (error) {
+                console.warn("screen_remark: the values of the screen were not read", error);
+                return "";
+            }
+        }
 
         function clear() {
+            values = "";
             state.zone = null;
             state.armed = false;
             state.panel = null;
@@ -128,9 +141,6 @@ export const screenRemarkService = {
                         });
                         return show(spot, null, note);
                     }
-                }
-                if (spot.dialog) {
-                    return show(spot, null);
                 }
                 if (openTabOf(spot, opened)) {
                     return browser.setTimeout(look, LOOK_EVERY);
@@ -190,6 +200,7 @@ export const screenRemarkService = {
                     return;
                 }
                 state.armed = false;
+                values = readValues(state.zone); // before the panel covers the page
                 state.panel = placeOf(shownNow({ action, menu }), state.zone);
             },
             close() {
@@ -227,8 +238,11 @@ export const screenRemarkService = {
                 }, 0);
             },
             async send({ text, blocking }) {
-                const values = { ...state.panel.place, text: text || false, blocking: !!blocking };
-                await orm.create("screen.remark", [values]);
+                const said = { ...state.panel.place, text: text || false, blocking: !!blocking };
+                if (values) {
+                    said.screen_values = values;
+                }
+                await orm.create("screen.remark", [said]);
                 remarks.stop();
                 state.justSent = true;
                 browser.setTimeout(() => (state.justSent = false), 3000);

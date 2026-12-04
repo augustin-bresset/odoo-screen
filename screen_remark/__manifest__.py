@@ -12,12 +12,14 @@ thing it points at outlined, and a point where the click was.
 
 A remark keeps where it was pointed by the names Odoo gives (the action,
 the model, the record, the view, the field, the tab and the list around
-it), never a value shown on the screen, but for what a screen itself declares
-to be showing (the record it loaded, its tab, the line), which "Go there"
-gives back to it. The module changes nothing of
+it), never a value shown on the screen in its place, but for what a screen
+itself declares to be showing (the record it loaded, its tab, the line), which "Go there"
+gives back to it. With it goes, as text, what the page showed: the fields and their values,
+the line of a table pointed at. Those who answer make their own list of
+types of remarks. The module changes nothing of
 Odoo: turned off, it is not there.
 """,
-    "version": "20.0.1.5.0",
+    "version": "20.0.1.7.0",
     "category": "Productivity",
     "license": "LGPL-3",
     "author": "augustin-bresset",

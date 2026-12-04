@@ -12,6 +12,7 @@
                 <field name="within_label" optional="hide"/>
                 <field name="covers_label" optional="hide"/>
                 <field name="screen_context" optional="show"/>
+                <field name="screen_values" optional="hide"/>
                 <field name="text"/>
                 <field name="author_id" widget="many2one_avatar_user"/>
                 <field name="blocking" widget="boolean"/>
@@ -49,6 +50,9 @@
                             <field name="time"/>
                             <field name="roles"/>
                         </group>
+                    </group>
+                    <group string="Values shown then" invisible="not screen_values">
+                        <field name="screen_values" nolabel="1" colspan="2" class="font-monospace"/>
                     </group>
                     <group string="Where">
                         <group>
@@ -119,6 +123,8 @@
                 <field name="place"/>
                 <field name="label"/>
                 <field name="text"/>
+                <field name="screen_values"/>
+                <field name="kind"/>
                 <field name="author_id"/>
                 <filter name="to_deal_with" string="To deal with" domain="[('state', 'in', ('received', 'seen'))]"/>
                 <filter name="to_read" string="To read" domain="[('state', '=', 'received')]"/>
@@ -127,10 +133,6 @@
                 <separator/>
                 <filter name="stopping" string="Stop their author" domain="[('blocking', '=', True)]"/>
                 <separator/>
-                <filter name="kind_unclear" string="Unclear" domain="[('kind', '=', 'unclear')]"/>
-                <filter name="kind_missing" string="Missing" domain="[('kind', '=', 'missing')]"/>
-                <filter name="kind_wrong" string="Wrong" domain="[('kind', '=', 'wrong')]"/>
-                <filter name="kind_idea" string="Idea" domain="[('kind', '=', 'idea')]"/>
                 <filter name="kind_none" string="No kind yet" domain="[('kind', '=', False)]"/>
                 <separator/>
                 <filter name="mine_to_answer" string="Seen by me, to answer" domain="[('seen_by', '=', uid), ('state', '=', 'seen')]"/>
@@ -174,9 +176,32 @@
         </field>
     </record>
 
+    <record id="view_screen_remark_kind_list" model="ir.ui.view">
+        <field name="name">screen.remark.kind.list</field>
+        <field name="model">screen.remark.kind</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_screen_remark_kind" model="ir.actions.act_window">
+        <field name="name">Types of remarks</field>
+        <field name="res_model">screen.remark.kind</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+
     <menuitem id="menu_screen_remark_root" name="Remarks" sequence="990"
               web_icon="screen_remark,static/description/icon.png"
               groups="group_remark_reader"/>
     <menuitem id="menu_screen_remark" name="Remarks" parent="menu_screen_remark_root"
               action="action_screen_remark" sequence="1"/>
+    <menuitem id="menu_screen_remark_settings" name="Settings" parent="menu_screen_remark_root"
+              sequence="90" groups="group_remark_reader"/>
+    <menuitem id="menu_screen_remark_kind" name="Types of remarks" parent="menu_screen_remark_settings"
+              action="action_screen_remark_kind" sequence="1"/>
 </odoo>

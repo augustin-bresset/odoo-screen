@@ -155,6 +155,11 @@ body.o_screen_remark_on {
         font-size: 0.85rem;
         color: var(--bs-secondary-color);
     }
+    .o_screen_remark_values_note {
+        margin: -4px 0 0;
+        font-size: 0.85rem;
+        color: var(--bs-secondary-color);
+    }
     .o_screen_remark_failed {
         margin: 0;
         color: var(--bs-danger);
@@ -235,4 +240,11 @@ body.o_screen_remark_on {
             font-weight: 600;
         }
     }
+}
+
+.o_screen_remark_values pre {
+    max-height: 220px;
+    margin: 4px 0;
+    font-size: 0.8rem;
+    white-space: pre-wrap;
 }
