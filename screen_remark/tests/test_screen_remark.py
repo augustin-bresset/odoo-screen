@@ -99,7 +99,9 @@ class TestScreenRemark(TransactionCase):
     def test_an_area_keeps_its_corners_and_what_it_holds(self):
         names = ",".join(f"field:line_ids.column_{n}" for n in range(20))  # longer than one name may be
         remark = self.make(self.worker, at_x=0, at_y=0, to_x=0.5, to_y=1, covers=names, covers_label=" Email,  Phone ")
-        self.assertEqual((remark.to_x, remark.to_y, remark.covers, remark.covers_label), (0.5, 1, names, "Email, Phone"))
+        self.assertEqual(
+            (remark.to_x, remark.to_y, remark.covers, remark.covers_label), (0.5, 1, names, "Email, Phone")
+        )
         spot = remark._spot()
         self.assertEqual([spot[m] for m in ("at_x", "at_y", "to_x", "to_y")], [0, 0, 0.5, 1])
         mine = self.Remark.with_user(self.worker).mine()[0]
@@ -213,6 +215,15 @@ class TestScreenRemark(TransactionCase):
         remark.with_user(self.reader).action_done(answer="Done.")
         self.assertEqual(remark.seen_by, self.reader)
         self.assertEqual(remark.seen_at, remark.done_at)
+
+    def test_answer_without_closing_keeps_the_remark_open(self):
+        remark = self.make(self.worker)
+        remark.with_user(self.reader).action_done(answer="Which one?", closed=False)
+        self.assertEqual(remark.state, "seen")
+        self.assertEqual(remark.answer, "Which one?")
+        self.assertFalse(remark.done_at)
+        remark.with_user(self.reader).action_done(answer="Thanks.")
+        self.assertEqual(remark.state, "done")
 
     def test_the_author_reads_the_answer(self):
         remark = self.make(self.worker)

@@ -432,14 +432,19 @@ class ScreenRemark(models.Model):
         self._tell_readers()
         return True
 
-    def action_done(self, answer=None, kind=None):
-        """Dealt with, with an answer the author will read; seen at the same time if it was not."""
+    def action_done(self, answer=None, kind=None, closed=True):
+        """Dealt with, with an answer the author will read; seen at the same time if it was not.
+        Not `closed`, the answer is given but the remark stays open (seen), as when a question is asked back."""
         self._check_reader()
         kind = self._kind(kind)
         answer = (answer or "").strip()[:2000] or False
         now, user = fields.Datetime.now(), self.env.user
         for remark in self.sudo():
-            values = {"state": "done", "done_by": user.id, "done_at": now, "answer": answer, "answer_read": False}
+            values = {"answer": answer, "answer_read": False}
+            if closed:
+                values.update(state="done", done_by=user.id, done_at=now)
+            elif remark.state == "received":
+                values["state"] = "seen"
             if kind:
                 values["kind"] = kind
             if remark.state == "received":
@@ -562,6 +567,7 @@ class ScreenRemarkAnswer(models.TransientModel):
     remark_ids = fields.Many2many("screen.remark", string="Remarks")
     kind = fields.Selection("_kind_choices", "Kind")
     answer = fields.Text("Answer", help="The author reads it in My remarks.")
+    closed = fields.Boolean("Closed", default=True, help="Untick when the answer is a question: the remark stays open.")
 
     @api.model
     def _kind_choices(self):
@@ -572,5 +578,5 @@ class ScreenRemarkAnswer(models.TransientModel):
         return {"type": "ir.actions.act_window_close"}
 
     def action_done(self):
-        self.remark_ids.action_done(self.answer, self.kind)
+        self.remark_ids.action_done(self.answer, self.kind, self.closed)
         return {"type": "ir.actions.act_window_close"}

@@ -159,6 +159,7 @@
                     <field name="remark_ids" invisible="1"/>
                     <field name="kind" widget="radio" options="{'horizontal': true}"/>
                     <field name="answer" placeholder="What is done, or why nothing is"/>
+                    <field name="closed"/>
                 </group>
                 <footer>
                     <button name="action_done" type="object" string="Send the answer" class="btn-primary"/>
