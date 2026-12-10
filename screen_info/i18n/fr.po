@@ -1,0 +1,444 @@
+# French translation of screen_info.
+# This file contains the translation of the following modules:
+# 	* screen_info
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0-20261112\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 09:57+0000\n"
+"PO-Revision-Date: 2026-12-10 09:57+0000\n"
+"Last-Translator: \n"
+"Language-Team: French\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A date and a time."
+msgstr "Une date et une heure."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A date."
+msgstr "Une date."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A file."
+msgstr "Un fichier."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A link to a record."
+msgstr "Un lien vers un enregistrement."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A list of %(model)s, made here."
+msgstr "Une liste de %(model)s, créée ici."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A list of records, made here."
+msgstr "Une liste d'enregistrements, créée ici."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A number."
+msgstr "Un nombre."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A short text."
+msgstr "Un texte court."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A text of several lines."
+msgstr "Un texte de plusieurs lignes."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A text with its layout."
+msgstr "Un texte avec sa mise en forme."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A whole number."
+msgstr "Un nombre entier."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "A window about: %(model)s."
+msgstr "Une fenêtre sur : %(model)s."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Action"
+msgstr "Action"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "An amount of money."
+msgstr "Un montant."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "An image."
+msgstr "Une image."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Changed too by:"
+msgstr "Modifié aussi par :"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Click"
+msgstr "Cliquer"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Click it, as without the mode: the mode stays on"
+msgstr "Cliquer dessus, comme sans le mode : le mode reste actif"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Close"
+msgstr "Fermer"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Comes from"
+msgstr "Provient de"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Copied from"
+msgstr "Copié de"
+
+#. module: screen_info
+#: model:ir.model.fields,field_description:screen_info.field_screen_info__display_name
+msgid "Display Name"
+msgstr "Nom d'affichage"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Field"
+msgstr "Champ"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Fields the people of the company add themselves."
+msgstr "Des champs que les personnes de la société ajoutent elles-mêmes."
+
+#. module: screen_info
+#: model:ir.model.fields,field_description:screen_info.field_screen_info__id
+msgid "ID"
+msgstr "ID"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "In"
+msgstr "Dans"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "In the documentation of Odoo"
+msgstr "Dans la documentation d'Odoo"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/info_service.js:0
+msgid "Info"
+msgstr "Info"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "It cannot be changed here."
+msgstr "Il ne peut pas être modifié ici."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "It cannot be changed in some cases."
+msgstr "Il ne peut pas être modifié dans certains cas."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "It is copied from another field."
+msgstr "Il est copié d'un autre champ."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "It is copied from: %(path)s."
+msgstr "Il est copié de : %(path)s."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "It must be filled in, in some cases."
+msgstr "Il doit être rempli dans certains cas."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "It must be filled in."
+msgstr "Il doit être rempli."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "It opens: %(window)s."
+msgstr "Il ouvre : %(window)s."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Its records:"
+msgstr "Ses enregistrements :"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Looking it up…"
+msgstr "Recherche en cours…"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Menu"
+msgstr "Menu"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Menu:"
+msgstr "Menu :"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Method"
+msgstr "Méthode"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Model"
+msgstr "Modèle"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Modules"
+msgstr "Modules"
+
+#. module: screen_info
+#: model:res.groups.privilege,placeholder:screen_info.privilege_screen_info
+msgid "No"
+msgstr "Non"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Odoo says nothing more about it."
+msgstr "Odoo n'en dit rien de plus."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Odoo works it out by itself."
+msgstr "Odoo le calcule lui-même."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "One choice in a list."
+msgstr "Un choix dans une liste."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "One record of %(model)s, chosen among those that exist."
+msgstr "Un enregistrement de %(model)s, choisi parmi ceux qui existent."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "One record, chosen among those that exist."
+msgstr "Un enregistrement, choisi parmi ceux qui existent."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Path"
+msgstr "Chemin"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Point at a thing of this screen and read what it is"
+msgstr "Pointez un élément de cet écran pour lire ce que c'est"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/info_service.js:0
+msgid "Point at what you wonder about, then click it."
+msgstr "Pointez ce qui vous intrigue, puis cliquez dessus."
+
+#. module: screen_info
+#: model:res.groups,name:screen_info.group_info_technical
+msgid "Read the technical names"
+msgstr "Lire les noms techniques"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Related, perhaps: %(title)s"
+msgstr "En rapport, peut-être : %(title)s"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Search the documentation"
+msgstr "Chercher dans la documentation"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Several records of %(model)s, chosen among those that exist."
+msgstr "Plusieurs enregistrements de %(model)s, choisis parmi ceux qui existent."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Several records, chosen among those that exist."
+msgstr "Plusieurs enregistrements, choisis parmi ceux qui existent."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "Technical names"
+msgstr "Noms techniques"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "The choices: %(choices)s, and %(count)s more."
+msgstr "Les choix : %(choices)s, et %(count)s autres."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "The choices: %(choices)s."
+msgstr "Les choix : %(choices)s."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "The documentation of %(title)s"
+msgstr "La documentation de %(title)s"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "The documentation of this application"
+msgstr "La documentation de cette application"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "The page of the setting: %(title)s"
+msgstr "La page du paramètre : %(title)s"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "The page of this setting"
+msgstr "La page de ce paramètre"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "The window"
+msgstr "La fenêtre"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "The window it opens"
+msgstr "La fenêtre qu'il ouvre"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "This could not be read from the server. Close, and point at it again."
+msgstr "Le serveur n'a pas pu répondre. Fermez, puis pointez à nouveau."
+
+#. module: screen_info
+#: model:ir.model,name:screen_info.model_screen_info
+msgid "What a thing of a screen is"
+msgstr "Ce qu'est un élément d'un écran"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/info_service.js:0
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "What is this?"
+msgstr "Qu'est-ce que c'est ?"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Where it is: %(path)s."
+msgstr "Où il se trouve : %(path)s."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/words.js:0
+msgid "Yes or no."
+msgstr "Oui ou non."
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "by"
+msgstr "par"
+
+#. module: screen_info
+#. odoo-javascript
+#: code:addons/screen_info/static/src/screen_info.xml:0
+msgid "its website"
+msgstr "son site"

@@ -1,0 +1,126 @@
+// The colour of "What is this?": apart from Odoo's own and from that of remarking, light enough to be seen
+// on a dark page and dark enough to carry white words.
+$info: #8f5fa8;
+
+// What screen_point draws while the mode is on (the band, the outline, the tag).
+.o_screen_info_layer {
+    --screen-point-colour: #{$info};
+}
+
+.o_screen_info_panel {
+    position: fixed;
+    z-index: 1092;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    overflow-y: auto;
+    border-radius: 8px;
+    border-top: 4px solid $info;
+    background: var(--o-view-background-color, #fff);
+    color: var(--bs-body-color);
+    &.o_sheet {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        max-height: 70vh;
+        border-radius: 12px 12px 0 0;
+    }
+    p,
+    ul,
+    dl {
+        margin: 0;
+    }
+    .o_screen_info_head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .o_screen_info_label {
+        margin-right: 6px;
+        font-size: 1.05rem;
+    }
+    .o_screen_info_kind,
+    .o_screen_info_around,
+    .o_screen_info_summary,
+    .o_screen_info_author,
+    .o_screen_info_menu,
+    .o_screen_info_loading,
+    .o_screen_info_nothing {
+        color: var(--bs-secondary-color);
+    }
+    .o_screen_info_around {
+        margin-top: -8px;
+        font-size: 0.85rem;
+    }
+    .o_screen_info_help,
+    .o_screen_info_window_help {
+        white-space: pre-line; // the lines of a help are kept
+    }
+    .o_screen_info_facts,
+    .o_screen_info_docs ul {
+        padding-left: 18px;
+    }
+    .o_screen_info_failed {
+        color: var(--bs-danger);
+    }
+    section {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding-top: 8px;
+        border-top: 1px solid var(--bs-border-color);
+    }
+    h6 {
+        margin: 0 0 2px;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: $info;
+    }
+    .o_screen_info_module {
+        display: flex;
+        flex-direction: column;
+    }
+    .o_screen_info_others {
+        color: var(--bs-secondary-color);
+    }
+    .o_screen_info_summary,
+    .o_screen_info_author,
+    .o_screen_info_others,
+    .o_screen_info_menu {
+        font-size: 0.9rem;
+    }
+    .o_screen_info_technical dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 2px 10px;
+        font-size: 0.85rem;
+        dt {
+            font-weight: 400;
+            color: var(--bs-secondary-color);
+        }
+        dd {
+            margin: 0;
+            font-family: var(--bs-font-monospace);
+            overflow-wrap: anywhere;
+        }
+    }
+    .o_screen_info_actions {
+        display: flex;
+        justify-content: flex-end;
+    }
+}
+
+.o_screen_info_systray {
+    // o_nav_entry gives the colours of the navbar's own entries, whatever the theme
+    .o_screen_info_toggle {
+        border: 0;
+        border-radius: 0;
+    }
+    .o_screen_info_toggle.active {
+        color: #fff;
+        background: $info;
+    }
+}

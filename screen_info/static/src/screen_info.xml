@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="screen_info.Panel">
+        <div class="o_screen_info o_screen_info_panel shadow" t-att-class="{ o_sheet: this.position.sheet }"
+             t-att-style="this.style" t-ref="this.box" role="dialog" aria-label="What is this?">
+            <div class="o_screen_info_head">
+                <div class="o_screen_info_name">
+                    <strong class="o_screen_info_label" t-out="this.local.label"/>
+                    <span class="o_screen_info_kind" t-out="this.kind"/>
+                </div>
+                <button type="button" class="btn-close o_screen_info_close" title="Close" aria-label="Close" t-on-click="() => this.close()"/>
+            </div>
+            <p t-if="this.around" class="o_screen_info_around">In <t t-out="this.around"/></p>
+
+            <p t-if="this.local.loading" class="o_screen_info_loading" role="status">Looking it up…</p>
+            <p t-if="this.local.failed" class="o_screen_info_failed" role="alert">This could not be read from the server. Close, and point at it again.</p>
+
+            <t t-if="this.local.said">
+                <p t-foreach="this.local.said.help" t-as="line" t-key="line_index" class="o_screen_info_help" t-out="line"/>
+                <ul t-if="this.local.said.facts.length" class="o_screen_info_facts">
+                    <li t-foreach="this.local.said.facts" t-as="fact" t-key="fact_index" t-out="fact"/>
+                </ul>
+                <p t-if="this.bare" class="o_screen_info_nothing">Odoo says nothing more about it.</p>
+
+                <section t-if="this.local.said.module" class="o_screen_info_modules">
+                    <h6>Comes from</h6>
+                    <div class="o_screen_info_module">
+                        <strong t-out="this.local.said.module.title"/>
+                        <span t-if="this.local.said.module.summary" class="o_screen_info_summary" t-out="this.local.said.module.summary"/>
+                        <span t-if="this.local.said.module.author" class="o_screen_info_author">
+                            by <t t-out="this.local.said.module.author"/>
+                            <t t-if="this.local.said.module.website"> · <a t-att-href="this.local.said.module.website" target="_blank" rel="noopener noreferrer">its website</a></t>
+                        </span>
+                    </div>
+                    <span t-if="this.local.said.others" class="o_screen_info_others">Changed too by: <t t-out="this.local.said.others"/></span>
+                </section>
+
+                <section t-if="this.local.said.screen" class="o_screen_info_screen">
+                    <h6 t-if="this.local.said.screen.opened_by_menu">The window it opens</h6>
+                    <h6 t-else="">The window</h6>
+                    <strong t-out="this.local.said.screen.name"/>
+                    <span t-if="this.local.said.screen.model and this.local.said.screen.model !== this.local.said.screen.name" class="o_screen_info_summary">
+                        Its records: <t t-out="this.local.said.screen.model"/>
+                    </span>
+                    <p t-if="this.local.said.screen.help" class="o_screen_info_window_help" t-out="this.local.said.screen.help"/>
+                    <p t-if="this.local.said.screen.menu" class="o_screen_info_menu">Menu: <t t-out="this.local.said.screen.menu.join(' › ')"/></p>
+                </section>
+
+                <section t-if="this.local.said.links.length" class="o_screen_info_docs">
+                    <h6>In the documentation of Odoo</h6>
+                    <ul>
+                        <li t-foreach="this.local.said.links" t-as="link" t-key="link_index">
+                            <a t-att-href="link.url" t-att-data-kind="link.kind" target="_blank" rel="noopener noreferrer" t-out="link.words"/>
+                        </li>
+                    </ul>
+                </section>
+
+                <section t-if="this.local.said.technical and this.local.said.technical.length" class="o_screen_info_technical">
+                    <h6>Technical names</h6>
+                    <dl>
+                        <t t-foreach="this.local.said.technical" t-as="name" t-key="name.name">
+                            <dt t-out="name.word"/>
+                            <dd t-att-data-name="name.name" t-out="name.value"/>
+                        </t>
+                    </dl>
+                </section>
+            </t>
+
+            <div t-if="this.canClick" class="o_screen_info_actions">
+                <button type="button" class="btn btn-outline-secondary btn-sm o_screen_info_click"
+                        title="Click it, as without the mode: the mode stays on"
+                        t-on-mousedown.prevent="() => {}" t-on-click="() => this.clickThrough()">Click</button>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="screen_info.Systray">
+        <div class="o_screen_point o_screen_info o_screen_info_systray d-flex align-items-center">
+            <button type="button" class="o_nav_entry btn o_screen_info_toggle" t-att-class="{ active: this.points.mode === 'screen_info' }"
+                    t-att-aria-pressed="this.points.mode === 'screen_info' ? 'true' : 'false'" title="Point at a thing of this screen and read what it is"
+                    t-on-mousedown.prevent="() => {}" t-on-click="() => this.toggle()">
+                <i class="oi" data-icon="help" aria-hidden="true"/>
+                <span class="d-none d-md-inline ms-1">What is this?</span>
+            </button>
+        </div>
+    </t>
+</templates>

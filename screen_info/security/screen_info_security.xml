@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_screen_info" model="ir.module.category">
+        <field name="name">Screen information</field>
+        <field name="sequence">91</field>
+    </record>
+
+    <!-- The user form offers one choice per privilege: none, or the technical names. -->
+    <record id="privilege_screen_info" model="res.groups.privilege">
+        <field name="name">Screen information</field>
+        <field name="sequence">91</field>
+        <field name="category_id" ref="module_category_screen_info"/>
+    </record>
+
+    <!-- Those who read, under what a thing is, the names Odoo knows it by. Implied by no other group. -->
+    <record id="group_info_technical" model="res.groups">
+        <field name="name">Read the technical names</field>
+        <field name="privilege_id" ref="privilege_screen_info"/>
+    </record>
+</odoo>
