@@ -6,13 +6,17 @@ import psycopg2
 from odoo import http
 from odoo.http import request
 
+from ..odoo_api import is_internal
+
 _logger = logging.getLogger(__name__)
 
 
 class ScreenUse(http.Controller):
     @http.route("/screen_use/gestures", type="jsonrpc", auth="user", readonly=True)
     def gestures(self):
-        """Whether the page counts, and which methods are gestures."""
+        """Whether the page counts, and which methods are gestures. Nothing for who does not work in Odoo."""
+        if not is_internal(request.env.user):
+            return {"enabled": False}
         return request.env["screen.use.count"].sudo()._page_settings()
 
     @http.route("/screen_use/note", type="jsonrpc", auth="user")

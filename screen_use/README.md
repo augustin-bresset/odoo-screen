@@ -65,7 +65,8 @@ and the one each follows, and hands its counts over once a minute, and
 when it is hidden or leaves (`/screen_use/note`). The server checks that each gesture exists
 in this database (a method declared, a public method of a model, an
 action), finds the profile of the person from their session, and adds to
-the rows of the day.
+the rows of the day. Only those who work in Odoo (the internal users) are
+counted: someone of the portal is answered, and nothing is kept.
 
 - **It changes nothing of Odoo**: no controller, view or method of another
   module is extended. Removed, Odoo is as before.
@@ -74,7 +75,9 @@ the rows of the day.
   shows nothing and is logged.
 - **It costs a request a minute per open page**, and no memory on the
   server between two requests. A page keeps at most 2 000 pairs, the
-  server takes 500 at a time.
+  server takes 500 at a time, 10 000 times for one pair and 30 000 times
+  in all: past that, the rest of what was sent is dropped. A row stops at
+  2 147 483 647, what its column holds.
 - A page that leaves hands over what it has, as far as the browser lets
   it: a browser killed, a network lost, or a browser that drops the last
   request of a page loses what was not handed over, a minute at most. These are counts of use, not an
@@ -93,8 +96,10 @@ the rows of the day.
 | `screen.use.count` | `span`, `day`, `profile_id`, `gesture_id`, `after_id`, `count`, `refused`, `days` | by at most one row per profile and pair of gestures that followed each other that day |
 
 No user, no record, no value, no instant finer than the day: the rows are
-written without their author. Only those given the group *Read the use of
-the screens* read them, and nobody writes them.
+written without their author and without their date of writing (the
+tables have no `create_uid`, `create_date`, `write_uid`, `write_date`; an
+update drops them from a database that had them). Only those given the
+group *Read the use of the screens* read them, and nobody writes them.
 
 Each night the days older than `screen_use.keep_days` (180) are summed by
 month, once the month is whole: one row per month, profile and pair

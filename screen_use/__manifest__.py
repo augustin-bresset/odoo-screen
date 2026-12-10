@@ -18,7 +18,7 @@ The module changes nothing of Odoo: the page counts what it asks of the
 server and hands its counts over once a minute. Turned off, it is not
 there.
 """,
-    "version": "20.0.1.1.0",
+    "version": "20.0.1.1.1",
     "category": "Productivity",
     "license": "LGPL-3",
     "author": "augustin-bresset",

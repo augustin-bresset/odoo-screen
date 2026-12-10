@@ -8,9 +8,9 @@ below still hold.
 DECLARED = "_screen_use"  # on a model of a suite: {method: window}
 
 
-def signed_in(user):
-    """Whether someone holds the session, and not the public user of the website."""
-    return bool(user) and not user._is_public()
+def is_internal(user):
+    """Whether the person works in Odoo: not the public user of the website, nor someone of the portal."""
+    return bool(user) and user._is_internal()
 
 
 def group_xmlids(user):

@@ -4,7 +4,8 @@ A gesture is something a person does in a window: a method a module
 declares, a button of a view of Odoo, a window opened. A count says how
 many times, on one day, the people of one profile made a gesture just
 after another. Nothing here names a person, a record or a value, and no
-instant is finer than the day.
+instant is finer than the day: the models keep neither who wrote a row nor
+when (`_log_access`).
 
 The page counts and hands its counts over (`_note`); nobody writes these
 models otherwise.
@@ -22,20 +23,23 @@ from ..odoo_api import (
     group_xmlids,
     has_public_method,
     is_action,
+    is_internal,
     param_int,
     param_true,
-    signed_in,
 )
 
 NAME = re.compile(r"^[A-Za-z0-9_.:-]{1,200}$")  # an identifier of Odoo
 MOST_ROWS = 500  # the pairs one page may hand over at once
 MOST_TIMES = 10000  # the times one pair may be counted at once
+MOST_ADDED = 30000  # the times one page may add at once: a gesture a second, kept for a working day
+MOST_COUNT = 2**31 - 1  # what a row holds at most: the column is a whole number of 32 bits
 ACTIONS = "ir.actions.actions"  # the model of a window opened
 
 
 class ScreenUseGesture(models.Model):
     _name = "screen.use.gesture"
     _description = "Gesture made in a window"
+    _log_access = False  # neither who made the row, nor when
     _order = "window, kind, model, name"
 
     window = fields.Char(required=True, index=True, readonly=True)
@@ -59,6 +63,7 @@ class ScreenUseProfile(models.Model):
     _name = "screen.use.profile"
     _description = "Set of groups the people counted together hold"
     _rec_name = "name"
+    _log_access = False  # neither who made the row, nor when
 
     name = fields.Char(readonly=True)  # the groups given by hand to the first person counted in it
     key = fields.Char(required=True, readonly=True)
@@ -87,6 +92,7 @@ class ScreenUseCount(models.Model):
     _name = "screen.use.count"
     _description = "Times a gesture was made after another, on a day, by a profile"
     _order = "day desc, count desc"
+    _log_access = False  # neither who made the row, nor when
 
     span = fields.Selection([("day", "Day"), ("month", "Month")], required=True, default="day", readonly=True)
     day = fields.Date(required=True, index=True, readonly=True)  # of a month: its first day
@@ -120,8 +126,10 @@ class ScreenUseCount(models.Model):
         `sent` is a list of `{kind, model, name, after, count, refused}`,
         `after` being `{kind, model, name}` or nothing. What names no gesture
         of this database is dropped: a page is not believed on what exists.
+        Only who works in Odoo is counted. Past `MOST_ADDED` times in all,
+        the rest of what was sent is dropped.
         """
-        if not param_true(self.env, "screen_use.enabled") or not signed_in(user) or not isinstance(sent, list):
+        if not param_true(self.env, "screen_use.enabled") or not is_internal(user) or not isinstance(sent, list):
             return 0
         profile = self.env["screen.use.profile"]._of(user)
         if not profile:
@@ -129,16 +137,21 @@ class ScreenUseCount(models.Model):
         declared = declared_gestures(self.env)
         known = {}
         added = {}
+        room = MOST_ADDED
         for item in sent[:MOST_ROWS]:
+            if not room:
+                break
             if not isinstance(item, dict):
                 continue
             gesture = self._gesture(item, declared, known)
             if not gesture:
                 continue
             after = self._gesture(item.get("after"), declared, known) if item.get("after") else None
-            count, refused = (self._times(item.get(key)) for key in ("count", "refused"))
+            count = min(self._times(item.get("count")), room)
+            refused = min(self._times(item.get("refused")), room - count)
             if not count and not refused:
                 continue
+            room -= count + refused
             total = added.setdefault((gesture, after), [0, 0])
             total[0] += count
             total[1] += refused
@@ -155,10 +168,14 @@ class ScreenUseCount(models.Model):
               FROM unnest(%s::text[], %s::int[], %s::int[], %s::int[], %s::int[], %s::int[])
                    AS r(day, profile, gesture, after, count, refused)
             ON CONFLICT (span, day, profile_id, gesture_id, after_id)
-            DO UPDATE SET count = screen_use_count.count + EXCLUDED.count,
-                          refused = screen_use_count.refused + EXCLUDED.refused
+            DO UPDATE SET count = LEAST(screen_use_count.count::bigint + EXCLUDED.count, %s),
+                          refused = LEAST(screen_use_count.refused::bigint + EXCLUDED.refused, %s)
             """,
-            [list(column) for column in zip(*((str(r[0]), *r[1:]) for r in rows), strict=True)],
+            [
+                *(list(column) for column in zip(*((str(r[0]), *r[1:]) for r in rows), strict=True)),
+                MOST_COUNT,
+                MOST_COUNT,
+            ],
         )
         self.invalidate_model()
         return len(rows)
@@ -215,20 +232,20 @@ class ScreenUseCount(models.Model):
                 """
                 WITH old AS (
                     DELETE FROM screen_use_count
-                     WHERE span = 'day' AND day < date_trunc('month', %s::date - %s)::date
+                     WHERE span = 'day' AND day < date_trunc('month', %(today)s::date - %(keep_days)s)::date
                  RETURNING day, profile_id, gesture_id, after_id, count, refused
                 )
                 INSERT INTO screen_use_count (span, day, profile_id, gesture_id, after_id, count, refused, days)
                 SELECT 'month', date_trunc('month', day)::date, profile_id, gesture_id, after_id,
-                       sum(count), sum(refused), count(DISTINCT day)
+                       LEAST(sum(count), %(most)s), LEAST(sum(refused), %(most)s), count(DISTINCT day)
                   FROM old
                  GROUP BY 2, profile_id, gesture_id, after_id
                 ON CONFLICT (span, day, profile_id, gesture_id, after_id)
-                DO UPDATE SET count = screen_use_count.count + EXCLUDED.count,
-                              refused = screen_use_count.refused + EXCLUDED.refused,
+                DO UPDATE SET count = LEAST(screen_use_count.count::bigint + EXCLUDED.count, %(most)s),
+                              refused = LEAST(screen_use_count.refused::bigint + EXCLUDED.refused, %(most)s),
                               days = screen_use_count.days + EXCLUDED.days
                 """,
-                [today, keep_days],
+                {"today": today, "keep_days": keep_days, "most": MOST_COUNT},
             )
         if keep_months > 0:
             cr.execute(

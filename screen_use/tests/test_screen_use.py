@@ -3,6 +3,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from odoo import fields
+from odoo.addons.screen_use.models.screen_use import MOST_ADDED, MOST_COUNT
 from odoo.addons.screen_use.odoo_api import declared_gestures, set_param
 from odoo.tests import HttpCase, TransactionCase, new_test_user, tagged
 
@@ -10,6 +11,7 @@ SCAN = {"kind": "method", "model": "res.partner", "name": "name_search"}
 LOAD = {"kind": "method", "model": "res.partner", "name": "default_get"}
 WINDOW = "base.action_partner_form"
 DECLARED = {"name_search": WINDOW, "default_get": WINDOW + "/new"}
+TABLES = ["screen_use_count", "screen_use_gesture", "screen_use_profile"]
 
 
 class Declared:
@@ -85,9 +87,46 @@ class TestScreenUse(Declared, TransactionCase):
                 for name, field in self.env[model]._fields.items()
                 if getattr(field, "comodel_name", None) == "res.users"
             ]
-            self.assertEqual(sorted(stored), ["create_uid", "write_uid"], model)
-        # who handed the counts over is not in the row either
-        self.assertFalse(self.Count.search([]).mapped("create_uid"))
+            self.assertEqual(stored, [], model)
+            # neither who wrote a row, nor when
+            self.assertFalse({"create_uid", "create_date", "write_uid", "write_date"} & set(self.env[model]._fields))
+
+    def test_only_who_works_in_odoo_is_counted(self):
+        portal = new_test_user(self.env, login="use_portal", groups="base.group_portal")
+        self.assertEqual(self.note(portal, {**SCAN, "count": 3}), 0)
+        self.assertEqual(self.note(self.env.ref("base.public_user"), {**SCAN, "count": 3}), 0)
+        self.assertFalse(self.Count.search([]))
+        self.assertFalse(self.env["screen.use.profile"].search([]))
+
+    def test_a_page_adds_no_more_than_a_ceiling_at_once(self):
+        added = self.note(
+            self.worker,
+            {**SCAN, "count": 10000},
+            {**LOAD, "count": 10000},
+            {**SCAN, "after": LOAD, "count": 9000, "refused": 4000},  # cut where the ceiling is reached
+            {**LOAD, "after": SCAN, "count": 5},  # past it: dropped
+        )
+        self.assertEqual(added, 3)
+        rows = self.rows()
+        self.assertEqual(
+            rows,
+            {
+                ("name_search", None): (10000, 0),
+                ("default_get", None): (10000, 0),
+                ("name_search", "default_get"): (9000, 1000),
+            },
+        )
+        self.assertEqual(sum(count + refused for count, refused in rows.values()), MOST_ADDED)
+
+    def test_a_count_stops_at_what_its_column_holds(self):
+        self.note(self.worker, {**SCAN, "count": 1})
+        self.env.cr.execute("UPDATE screen_use_count SET count = %s, refused = %s", [MOST_COUNT - 3, MOST_COUNT])
+        self.Count.invalidate_model()
+        self.assertEqual(self.note(self.worker, {**SCAN, "count": 5, "refused": 1}, {**LOAD, "count": 2}), 2)
+        self.assertEqual(self.rows(), {("name_search", None): (MOST_COUNT, MOST_COUNT), ("default_get", None): (2, 0)})
+        # the row is full, and what comes after is still counted
+        self.assertEqual(self.note(self.worker, {**SCAN, "count": 1}, {**LOAD, "count": 1}), 2)
+        self.assertEqual(self.rows(), {("name_search", None): (MOST_COUNT, MOST_COUNT), ("default_get", None): (3, 0)})
 
     def test_the_counts_are_read_by_window_and_by_what_came_before(self):
         self.note(self.worker, {**LOAD, "count": 1}, {**SCAN, "after": LOAD, "count": 4, "refused": 1})
@@ -187,6 +226,20 @@ class TestScreenUse(Declared, TransactionCase):
         self.Count._sum_old()  # again: nothing is summed twice
         self.assertEqual(sum(self.Count.search([("span", "=", "month")]).mapped("count")), 10)
 
+    def test_the_sum_of_a_month_stops_at_what_its_column_holds(self):
+        first = (fields.Date.context_today(self.Count) - timedelta(days=400)).replace(day=1)
+        self.old(first, 3)
+        self.old(first + timedelta(days=4), 5)
+        self.env.cr.execute("UPDATE screen_use_count SET count = %s", [MOST_COUNT - 1])
+        self.Count.invalidate_model()
+        self.Count._sum_old()
+        month = self.Count.search([])
+        self.assertEqual((month.span, month.count, month.days), ("month", MOST_COUNT, 2))
+        self.old(first + timedelta(days=9), 7)  # a day of that month handed over late: added to the full row
+        self.Count._sum_old()
+        month = self.Count.search([])
+        self.assertEqual((month.span, month.count, month.days), ("month", MOST_COUNT, 3))
+
     def test_a_month_is_summed_only_once_it_is_whole(self):
         today = fields.Date.context_today(self.Count)
         set_param(self.env, "screen_use.keep_days", 1)
@@ -240,6 +293,45 @@ class TestScreenUsePage(Declared, HttpCase):
         self.assertTrue(self.ask("/screen_use/note", counts=[{**SCAN, "count": 2}])["result"])
         count = self.env["screen.use.count"].search([])
         self.assertEqual((count.gesture_id.window, count.count), (WINDOW, 2))
+
+    def test_what_the_page_hands_over_is_kept_without_who_nor_when(self):
+        # as a person signed in, through the address the page uses: what is really written
+        counts = [{**LOAD, "count": 1}, {**SCAN, "after": LOAD, "count": 2}]
+        self.assertTrue(self.ask("/screen_use/note", counts=counts)["result"])
+        for model in ("screen.use.count", "screen.use.gesture", "screen.use.profile"):
+            self.assertTrue(self.env[model].search([]), model)
+        self.env.cr.execute(
+            """
+            SELECT table_name, column_name
+              FROM information_schema.columns
+             WHERE table_schema = current_schema()
+               AND table_name = ANY(%s)
+               AND column_name = ANY(%s)
+            """,
+            [TABLES, ["create_uid", "create_date", "write_uid", "write_date"]],
+        )
+        self.assertEqual(self.env.cr.fetchall(), [])
+        self.env.cr.execute(
+            """
+            SELECT table_name, column_name
+              FROM information_schema.columns
+             WHERE table_schema = current_schema()
+               AND table_name = ANY(%s)
+               AND (data_type LIKE 'timestamp%%' OR data_type LIKE 'time %%')
+            """,
+            [TABLES],
+        )
+        self.assertEqual(self.env.cr.fetchall(), [])  # no instant finer than the day
+
+    def test_someone_of_the_portal_is_not_counted_nor_told_what_to_count(self):
+        new_test_user(self.env, login="use_portal", groups="base.group_portal")
+        self.authenticate("use_portal", "use_portal")
+        self.assertEqual(self.ask("/screen_use/gestures")["result"], {"enabled": False})
+        answer = self.ask("/screen_use/note", counts=[{**SCAN, "count": 2}])
+        self.assertTrue(answer["result"])  # never an error for the page
+        self.assertFalse(self.env["screen.use.count"].search([]))
+        self.assertFalse(self.env["screen.use.profile"].search([]))
+        self.assertFalse(self.env["screen.use.gesture"].search([]))
 
     def test_a_fault_of_the_module_is_never_an_error_for_the_page(self):
         with (
