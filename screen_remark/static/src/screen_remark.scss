@@ -1,95 +1,9 @@
 // The colour of remarking: apart from Odoo's own, so that the mode is never mistaken for the page.
 $remark: #1f6f78;
 
-body.o_screen_remark_on {
-    cursor: crosshair;
-    // a press that moves draws an area: it selects no text of the page
-    user-select: none;
-    .o_screen_remark textarea {
-        user-select: text;
-    }
-    * {
-        cursor: crosshair !important;
-    }
-    .o_screen_remark,
-    .o_screen_remark * {
-        cursor: auto !important;
-    }
-    .o_screen_remark button,
-    .o_screen_remark label,
-    .o_screen_remark input[type="checkbox"] {
-        cursor: pointer !important;
-    }
-}
-
+// What screen_point draws while the mode is on (the band, the outline, the tag), and the spot below.
 .o_screen_remark_layer {
-    position: relative;
-    // above dialogs and popovers (1050 to 1070), and above the windows a screen draws itself, whatever theirs
-    z-index: 100000;
-}
-
-.o_screen_remark_band {
-    position: fixed;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 1091;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 6px 8px 6px 14px;
-    border-radius: 0 0 8px 8px;
-    background: $remark;
-    color: #fff;
-    font-size: 0.95rem;
-}
-
-.o_screen_remark_outline {
-    position: fixed;
-    pointer-events: none;
-    border: 2px solid $remark;
-    border-radius: 4px;
-    background: rgba($remark, 0.08);
-    z-index: 1090;
-}
-
-// The area being drawn, while the button of the mouse is held.
-.o_screen_remark_area {
-    position: fixed;
-    pointer-events: none;
-    border: 2px dashed $remark;
-    background: rgba($remark, 0.12);
-    z-index: 1090;
-}
-
-.o_screen_remark_tag {
-    position: absolute;
-    left: -2px;
-    bottom: 100%;
-    margin-bottom: 2px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 420px;
-    padding: 2px 8px;
-    border-radius: 4px;
-    background: $remark;
-    color: #fff;
-    font-size: 0.85rem;
-    white-space: nowrap;
-    // drawn over a small thing at the top of the screen, the tag must not take the click meant for it
-    pointer-events: none;
-    .o_screen_remark_here {
-        pointer-events: auto;
-    }
-    .o_screen_remark_tag_label {
-        font-weight: 600;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    .o_screen_remark_tag_kind {
-        opacity: 0.8;
-    }
+    --screen-point-colour: #{$remark};
 }
 
 // "Go there": the thing a remark points at, and where in it the click was
@@ -121,13 +35,6 @@ body.o_screen_remark_on {
     to {
         box-shadow: 0 0 0 2px $remark, 0 0 0 18px rgba($remark, 0);
     }
-}
-
-.o_tag_inside .o_screen_remark_tag {
-    bottom: auto;
-    top: 2px;
-    left: 2px;
-    margin-bottom: 0;
 }
 
 .o_screen_remark_panel {
@@ -180,13 +87,6 @@ body.o_screen_remark_on {
     border-radius: 8px;
     background: $remark;
     color: #fff;
-}
-
-.o_screen_remark_float {
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    z-index: 1089;
 }
 
 .o_screen_remark_systray {

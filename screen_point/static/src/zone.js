@@ -3,9 +3,9 @@
  *
  * Plain DOM, nothing of Odoo imported: it reads the names Odoo writes in its
  * pages (a field's `name`, a column's `data-name`, a menu's
- * `data-menu-xmlid`) and the names a suite gives its own zones
- * (`data-remark`). A label is what the person reads next to the thing:
- * never a value shown in it.
+ * `data-menu-xmlid`: all of them in odoo_dom.js) and the names a suite gives
+ * its own zones (`data-remark`). A label is what the person reads next to the
+ * thing: never a value shown in it.
  *
  * The nearest thing wins: the button inside a zone is the button, and the
  * zone is kept as what is around it (`within`), with the tab and the list
@@ -18,17 +18,61 @@
  * marked.
  */
 
-// The module's own elements: never pointed at.
-export const OWN = ".o_screen_remark";
+import {
+    ACTION,
+    ACTION_MANAGER,
+    BOARD,
+    BOARD_COLUMN,
+    BOLD,
+    BREADCRUMB,
+    CARD,
+    CHATTER,
+    COLUMN,
+    COMPANY_MENU,
+    DIALOG,
+    FIELD,
+    fieldNamed,
+    FORM,
+    FORM_LABEL,
+    GROUP,
+    GROUP_HEADER,
+    GROUP_ROW,
+    headerNamed,
+    ICON,
+    INPUT_CELL,
+    LABEL_CELL,
+    LIST,
+    LIST_CELL,
+    MENU,
+    MODAL,
+    MODAL_CONTENT,
+    MODAL_TITLE,
+    NAMED_BUTTON,
+    NAVBAR,
+    NOTEBOOK,
+    PAGER,
+    ROW,
+    ROW_SELECTOR,
+    SCREEN,
+    SEARCH,
+    SEARCH_PANEL,
+    SECTION,
+    STAT_TEXT,
+    TAB,
+    TAB_OPEN,
+    TAB_PAGE,
+    TOTALS,
+    USER_MENU,
+    VIEW,
+} from "./odoo_dom";
 
-const FIELD = ".o_field_widget[name]";
-const CELL = "th[data-name], .o_list_renderer td[name]";
+// The own elements of the modes of pointing (a band, a panel, a button of the bar): never pointed at.
+export const OWN = ".o_screen_point";
+
+const CELL = `${COLUMN}, ${LIST_CELL}`;
 const BARE_BUTTON = "button, a[role=button], [role=button]";
 export const BARE = `${BARE_BUTTON}, input, select, textarea, [data-label]`;
 const INPUTS = "input, select, textarea";
-const NAVBAR = ".o_main_navbar";
-// The screens Odoo draws itself: there a label is tied to its field, never looked for beside it.
-const STANDARD_VIEW = ".o_view_controller";
 
 /**
  * The parts of a screen of Odoo that have no name of their own: said as a
@@ -37,19 +81,19 @@ const STANDARD_VIEW = ".o_view_controller";
  * `whole`: nothing inside is said but the part itself.
  */
 export const PARTS = [
-    { name: "web.search", selector: ".o_searchview", whole: true },
-    { name: "web.search_panel", selector: ".o_search_panel", whole: true },
-    { name: "web.user_menu", selector: ".o_user_menu", whole: true },
-    { name: "web.company", selector: ".o_switch_company_menu", whole: true },
-    // of the module mail, read in its source: no screen of the tests has it
-    { name: "web.chatter", selector: ".o-mail-Chatter", whole: true },
-    { name: "web.pager", selector: ".o_pager" },
-    { name: "web.breadcrumb", selector: ".o_breadcrumb" },
-    { name: "web.row", selector: "tr.o_data_row" },
-    { name: "web.group", selector: "tr.o_group_header" },
-    { name: "web.totals", selector: ".o_list_renderer tfoot" },
-    { name: "web.card", selector: ".o_kanban_record:not(.o_kanban_ghost)" },
-    { name: "web.kanban_column", selector: ".o_kanban_header" },
+    { name: "web.search", selector: SEARCH, whole: true },
+    { name: "web.search_panel", selector: SEARCH_PANEL, whole: true },
+    { name: "web.user_menu", selector: USER_MENU, whole: true },
+    { name: "web.company", selector: COMPANY_MENU, whole: true },
+    // of the module mail: no screen of the tests has it
+    { name: "web.chatter", selector: CHATTER, whole: true },
+    { name: "web.pager", selector: PAGER },
+    { name: "web.breadcrumb", selector: BREADCRUMB },
+    { name: "web.row", selector: ROW },
+    { name: "web.group", selector: GROUP_HEADER },
+    { name: "web.totals", selector: TOTALS },
+    { name: "web.card", selector: CARD },
+    { name: "web.kanban_column", selector: BOARD_COLUMN },
     { name: "web.navbar", selector: NAVBAR },
 ];
 const WHOLE = PARTS.filter((part) => part.whole)
@@ -58,22 +102,21 @@ const WHOLE = PARTS.filter((part) => part.whole)
 // The parts that say something more about a field, a button or a column found inside them.
 const PARTS_AROUND = ["web.card", "web.navbar", "web.pager"];
 const SAID_WITH_PART = ["field", "button", "column"];
-export const SECTION = ".o_horizontal_separator"; // the title of a group of a form: written in the view, never a value
 
 const MAX_LABEL = 120;
 // What may be the label of a control drawn without one: label-like elements only, never a cell or a value.
-const LABEL_LIKE = "label, th, legend, dt, .o_form_label, [class*='label'], [class*='caption']";
+const LABEL_LIKE = `label, th, legend, dt, ${FORM_LABEL}, [class*='label'], [class*='caption']`;
 const MAX_LABEL_TEXT = 40; // a label is short; a longer text is a sentence or a value
 const LEFT_REACH = 160; // pixels, from the label's right edge to the control
 const ABOVE_REACH = 40; // pixels, from the label's bottom edge to the control
 // Inside a label, what is not its words: marks, and the control it may wrap with its options and its value.
-const NOT_WORDS = "sup, .o_field_tooltip, .fa, .oi, select, option, input, textarea, button";
+const NOT_WORDS = `sup, ${ICON}, select, option, input, textarea, button`;
 
 // A window opened above the screen: a dialog of Odoo, a modal a screen draws itself with the markup of
 // Bootstrap, anything said to be a dialog; a layer fixed on the whole screen is one too (see isLayer).
-const WINDOW = ".o_dialog, .modal, [role=dialog], [aria-modal=true]";
+const WINDOW = `${DIALOG}, ${MODAL}, [role=dialog], [aria-modal=true]`;
 // Where the title of a window is, the likeliest first: a window drawn by a screen may have no `.modal-title`.
-const WINDOW_TITLES = [".modal-title", "h1, h2, h3, h4, h5, h6", ".fw-bold, strong, b"];
+const WINDOW_TITLES = [MODAL_TITLE, "h1, h2, h3, h4, h5, h6", `${BOLD}, strong, b`];
 const LAYER_SHARE = 0.9; // of the width and the height of the screen: a fixed layer this large covers it
 
 // What was found beside what, kept while the pointer moves: measuring every label of a screen is slow.
@@ -170,11 +213,11 @@ export function fieldLabel(el) {
     }
     // a label in the same row of a form, when it points nowhere: in the cell before the field's,
     // else anywhere in the row (the rows of a group are not drawn alike in every version of Odoo)
-    const before = el.closest(".o_wrap_input")?.previousElementSibling;
-    const row = el.closest(".o_wrap_field, .o_inner_group > div, tr");
+    const before = el.closest(INPUT_CELL)?.previousElementSibling;
+    const row = el.closest(`${GROUP_ROW}, tr`);
     const inRow =
-        (before?.matches(".o_wrap_label") && before.querySelector(".o_form_label, label")) ||
-        row?.querySelector(".o_form_label, .o_wrap_label label");
+        (before?.matches(LABEL_CELL) && before.querySelector(`${FORM_LABEL}, label`)) ||
+        row?.querySelector(`${FORM_LABEL}, ${LABEL_CELL} label`);
     return inRow && textOf(inRow) ? inRow : null;
 }
 
@@ -187,21 +230,21 @@ function fieldOfLabel(label) {
         return found;
     }
     // a field shown read-only has no element of that id: the field of the same row
-    const inRow = label.closest(".o_wrap_label")?.nextElementSibling?.querySelector(FIELD);
+    const inRow = label.closest(LABEL_CELL)?.nextElementSibling?.querySelector(FIELD);
     if (inRow) {
         return inRow;
     }
     // else by the name Odoo builds the id from (`weight_0`), in the same form
     const name = id && id.replace(/_\d+$/, "");
-    const form = label.closest(".o_form_renderer, .o_form_view");
-    return (name && form?.querySelector(`.o_field_widget[name="${CSS.escape(name)}"]`)) || null;
+    const form = label.closest(FORM);
+    return (name && form?.querySelector(fieldNamed(name))) || null;
 }
 
 function columnLabel(el) {
     const name = el.getAttribute("data-name") || el.getAttribute("name");
     const table = el.closest("table");
-    const header = table?.querySelector(`thead th[data-name="${CSS.escape(name)}"]`);
-    return textOf(header?.querySelector(".o_column_title, span") || header) || textOf(el.tagName === "TH" ? el : null);
+    const header = table?.querySelector(headerNamed(name));
+    return textOf(header?.querySelector("span") || header) || textOf(el.tagName === "TH" ? el : null);
 }
 
 function attributeLabel(el) {
@@ -213,7 +256,7 @@ function buttonLabel(el) {
         // in the top bar a button may show a name (a person, a company): only what its maker wrote about it
         return attributeLabel(el);
     }
-    const stat = el.querySelector(".o_stat_text");
+    const stat = el.querySelector(STAT_TEXT);
     if (stat) {
         return textOf(stat); // never .o_stat_value: it is a count, a value
     }
@@ -229,7 +272,7 @@ function textBox(el) {
 }
 
 function screenOf(el) {
-    return windowOf(el) || el.closest(".o_action, .o_action_manager") || document.body;
+    return windowOf(el) || el.closest(`${ACTION}, ${ACTION_MANAGER}`) || document.body;
 }
 
 /**
@@ -263,7 +306,7 @@ export function windowOf(el) {
 
 /** The box a person sees of a window: the content of a modal, the sheet in the middle of a layer. */
 function windowBox(win) {
-    const content = win.querySelector(".modal-content");
+    const content = win.querySelector(MODAL_CONTENT);
     if (content) {
         return content; // `.o_dialog` and `.modal` themselves have no size, or the size of the screen
     }
@@ -332,7 +375,7 @@ export function nearbyLabel(el) {
 
 /** A field that holds one value: all that is inside it is the field. A list or a board in a form is not. */
 function isLeaf(field) {
-    return !field.querySelector(".o_list_renderer, .o_kanban_renderer");
+    return !field.querySelector(`${LIST}, ${BOARD}`);
 }
 
 /** What holds this element whole: the cell of a list, a part said whole, a field of one value. */
@@ -350,7 +393,7 @@ function holderOf(el) {
  * of a part said whole. The box that selects a line is the line.
  */
 function isBare(el) {
-    return el.matches(BARE) && !el.closest(OWN) && !holderOf(el) && !el.closest(".o_list_record_selector");
+    return el.matches(BARE) && !el.closest(OWN) && !holderOf(el) && !el.closest(ROW_SELECTOR);
 }
 
 /** How a bare control is labelled: `{label, also}`, `also` being the element that holds the label, if one does. */
@@ -420,8 +463,8 @@ function bareSaid(el) {
 
 /** What a label, or something drawn as one, is the label of. */
 function labelled(node) {
-    if (node.matches("label.o_form_label, .o_wrap_label")) {
-        const label = node.matches("label") ? node : node.querySelector("label.o_form_label");
+    if (node.matches(`label${FORM_LABEL}, ${LABEL_CELL}`)) {
+        const label = node.matches("label") ? node : node.querySelector(`label${FORM_LABEL}`);
         const field = label && fieldOfLabel(label);
         if (field) {
             return fieldSaid(field);
@@ -440,7 +483,7 @@ function labelled(node) {
             }
         }
     }
-    if (node.matches(LABEL_LIKE) && !node.closest(STANDARD_VIEW) && !node.closest(NAVBAR) && !node.querySelector(BARE)) {
+    if (node.matches(LABEL_LIKE) && !node.closest(VIEW) && !node.closest(NAVBAR) && !node.querySelector(BARE)) {
         const control = controlBeside(node);
         if (control) {
             return bareSaid(control);
@@ -463,14 +506,14 @@ function recognise(node) {
         return tied;
     }
     // before the buttons: a tab is drawn as a link or as a button, from one version of Odoo to the next
-    if (node.matches(".o_notebook_headers .nav-link")) {
+    if (node.matches(TAB)) {
         // the name of the page, when the view gives one; its title is written in the view
         return { el: node, element: "tab", name: node.getAttribute("name") || null, label: textOf(node) };
     }
-    if (node.matches("button[name]") && node.closest(".o_view_controller, .o_dialog, .o_action")) {
+    if (node.matches(NAMED_BUTTON) && node.closest(`${VIEW}, ${DIALOG}, ${ACTION}`)) {
         return { el: node, element: "button", name: node.getAttribute("name"), label: buttonLabel(node) };
     }
-    if (node.matches("[data-menu-xmlid]")) {
+    if (node.matches(MENU)) {
         return { el: node, element: "menu", name: node.dataset.menuXmlid, label: textOf(node) };
     }
     if (isBare(node)) {
@@ -487,13 +530,13 @@ function recognise(node) {
             return { el: node, element: "zone", name: part.name, label: null };
         }
     }
-    if (node.matches(".modal-content")) {
+    if (node.matches(MODAL_CONTENT)) {
         return { el: node, element: "screen", name: null, label: null };
     }
     if (isWindow(node)) {
         return { el: windowBox(node), element: "screen", name: null, label: null };
     }
-    if (node.matches(".o_action, .o_action_manager")) {
+    if (node.matches(`${ACTION}, ${ACTION_MANAGER}`)) {
         return { el: node, element: "screen", name: null, label: null };
     }
     return null;
@@ -510,15 +553,15 @@ function around(found) {
     for (let at = found.el.parentElement; at; at = at.parentElement) {
         if (at.matches("[data-remark]")) {
             within.unshift({ kind: "zone", name: at.dataset.remark, label: zoneLabel(at) || at.dataset.remark });
-        } else if (at.matches(".tab-pane")) {
-            const tab = at.closest(".o_notebook")?.querySelector(".o_notebook_headers .nav-link.active");
+        } else if (at.matches(TAB_PAGE)) {
+            const tab = at.closest(NOTEBOOK)?.querySelector(TAB_OPEN);
             if (tab) {
                 within.unshift({ kind: "tab", name: tab.getAttribute("name") || null, label: textOf(tab) });
             }
         } else if (at.matches(FIELD)) {
             const name = pathOf(at, at.getAttribute("name"));
             within.unshift({ kind: "field", name, label: textOf(fieldLabel(at)) });
-        } else if (at.matches(".o_inner_group, .o_group")) {
+        } else if (at.matches(GROUP)) {
             const title = sectionOf(at);
             if (title && title !== found.el && !title.contains(found.el)) {
                 within.unshift({ kind: "zone", name: "web.section", label: textOf(title) });
@@ -630,7 +673,7 @@ function boxOf(zone) {
 }
 
 // What an area can hold, as things a person names; a zone only when a suite named it.
-const IN_AREA = `${FIELD}, ${CELL}, ${BARE_BUTTON}, ${INPUTS}, [data-label], label, .o_notebook_headers .nav-link, [data-menu-xmlid], [data-remark]`;
+const IN_AREA = `${FIELD}, ${CELL}, ${BARE_BUTTON}, ${INPUTS}, [data-label], label, ${TAB}, ${MENU}, [data-remark]`;
 const MAX_COVERED = 30;
 
 /** Whether a box holds another, to the pixel. */
@@ -733,7 +776,7 @@ export function areaAt(from, to) {
     }
     if (!block) {
         // across two parts of a screen (the top bar and what is below): the screen itself
-        const el = win ? windowBox(win) : document.querySelector(".o_action_manager > .o_action, .o_action_manager");
+        const el = win ? windowBox(win) : document.querySelector(`${SCREEN}, ${ACTION_MANAGER}`);
         if (!el) {
             return null;
         }

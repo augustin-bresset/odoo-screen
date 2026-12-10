@@ -4,18 +4,29 @@
  * hold (typed and not saved too), the messages. Text only: light to keep,
  * quick to read. No password, no hidden field, no other line of a table.
  *
- * Plain DOM, as zone.js.
+ * Plain DOM, as zone.js of screen_point, whose names of Odoo it shares
+ * (odoo_dom.js).
  */
 
 import { _t } from "@web/core/l10n/translation";
-import { AROUND } from "./context";
-import { controlLabel, fieldLabel, OWN, textOf, windowOf } from "./zone";
+import { AROUND } from "@screen_point/context";
+import {
+    ACTION_MANAGER,
+    ALERT,
+    BOARD,
+    BUTTON_LIKE,
+    DROPDOWN,
+    FIELD,
+    LAST_BREADCRUMB,
+    NAV,
+    NAV_OPEN,
+    NOTIFICATION,
+} from "@screen_point/odoo_dom";
+import { controlLabel, fieldLabel, OWN, textOf, windowOf } from "@screen_point/zone";
 
-const SCREEN = ".o_action_manager";
 const CONTROLS = "input, select, textarea";
 const UNSEEN = new Set(["password", "hidden", "file", "button", "submit", "reset", "image"]);
-const FIELD = ".o_field_widget[name]";
-const CHROME = `${OWN}, nav, button, .btn, .nav, [role=tab], [role=menu], .dropdown-menu`;
+const CHROME = `${OWN}, nav, button, ${BUTTON_LIKE}, ${NAV}, [role=tab], [role=menu], ${DROPDOWN}`;
 const ROWS = "tbody tr, [role=row]";
 const MAX_VALUE = 80;
 const MAX_LABEL = 60;
@@ -54,7 +65,7 @@ function shownBy(el) {
 const pair = (label, value) => `${short(label, MAX_LABEL).replace(/\s*:$/, "")}: ${value || "—"}`;
 
 function tabsOpen(scope) {
-    const open = [...scope.querySelectorAll(".nav-link.active, [role=tab][aria-selected=true]")].filter(
+    const open = [...scope.querySelectorAll(`${NAV_OPEN}, [role=tab][aria-selected=true]`)].filter(
         (el) => drawn(el) && !el.closest(OWN)
     );
     return [...new Set(open.map((el) => short(textOf(el), MAX_LABEL)).filter(Boolean))].join(AROUND);
@@ -95,7 +106,7 @@ function fieldsOf(scope, pointed) {
         }
     };
     for (const field of scope.querySelectorAll(FIELD)) {
-        if (!outside(field) || field.querySelector("table, .o_kanban_renderer")) {
+        if (!outside(field) || field.querySelector(`table, ${BOARD}`)) {
             continue;
         }
         const label = textOf(fieldLabel(field)) || field.getAttribute("name");
@@ -141,14 +152,14 @@ function fieldsOf(scope, pointed) {
 
 /** The words of a message, without those of the buttons and lists it may hold. */
 function wordsOf(message) {
-    const controls = [...message.querySelectorAll("button, .btn, select, option")];
+    const controls = [...message.querySelectorAll(`button, ${BUTTON_LIKE}, select, option`)];
     const acting = new Set(controls.flatMap((el) => (el.innerText || el.textContent).split("\n").map((t) => t.trim())));
     const lines = message.innerText.split("\n").map((line) => line.trim());
     return short(lines.filter((line) => line && !acting.has(line)).join(" \u00b7 "), 200);
 }
 
 function messagesOf(scope) {
-    const said = [...scope.querySelectorAll(".alert, [role=alert]"), ...document.querySelectorAll(".o_notification")];
+    const said = [...scope.querySelectorAll(`${ALERT}, [role=alert]`), ...document.querySelectorAll(NOTIFICATION)];
     return [...new Set(said.filter((el) => drawn(el) && !el.closest(OWN)).map(wordsOf))].filter(Boolean);
 }
 
@@ -159,10 +170,10 @@ function messagesOf(scope) {
 export function valuesShown(zone) {
     const pointed = zone && zone.element !== "screen" && !zone.area ? zone.el : null;
     const scope =
-        (zone?.el && windowOf(zone.el)) || document.querySelector(SCREEN) || document.body;
+        (zone?.el && windowOf(zone.el)) || document.querySelector(ACTION_MANAGER) || document.body;
     const lines = [];
     const part = (title, items) => items.length && lines.push(title, ...items.map((item) => `  ${item}`));
-    const title = [...scope.querySelectorAll("h1, h2, h3, .o_last_breadcrumb_item, [class*='title']")].find(
+    const title = [...scope.querySelectorAll(`h1, h2, h3, ${LAST_BREADCRUMB}, [class*='title']`)].find(
         (el) => drawn(el) && !el.closest(OWN) && short(el.innerText).length > 0 && el.innerText.length <= MAX_VALUE
     );
     const open = [title && short(title.innerText), tabsOpen(scope)].filter(Boolean).join(AROUND);

@@ -1,5 +1,5 @@
 /**
- * A click given to the page while the mode of remarking is on, as a person
+ * A click given to the page while a mode of pointing is on, as a person
  * gives it: the events of a real click, on the element that was under the
  * pointer, at the same point. The mode lets these events through (see
  * `passes`) and stops every other one.

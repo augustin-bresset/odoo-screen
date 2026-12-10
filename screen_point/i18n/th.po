@@ -1,0 +1,150 @@
+# Thai translation of screen_point.
+# A draft, written by the project, not yet read by a Thai speaker.
+# To read before the module is shown to a team; then remove these two lines.
+# This file contains the translation of the following modules:
+# 	* screen_point
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20250606\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-13 11:15+0000\n"
+"PO-Revision-Date: 2026-11-13 11:15+0000\n"
+"Last-Translator: \n"
+"Language-Team: Thai\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "A card"
+msgstr "การ์ดใบหนึ่ง"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "A column of the board"
+msgstr "คอลัมน์หนึ่งของบอร์ด"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "A group of the list"
+msgstr "กลุ่มหนึ่งในรายการ"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "A line of the list"
+msgstr "บรรทัดหนึ่งในรายการ"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/screen_point.xml:0
+msgid "Stop"
+msgstr "หยุด"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The company"
+msgstr "บริษัท"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The filters on the side"
+msgstr "ตัวกรองด้านข้าง"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The messages and the history"
+msgstr "ข้อความและประวัติ"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The page numbers"
+msgstr "เลขหน้า"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The path at the top"
+msgstr "เส้นทางด้านบน"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The search"
+msgstr "ช่องค้นหา"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The top bar"
+msgstr "แถบด้านบน"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The totals"
+msgstr "ยอดรวม"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The user menu"
+msgstr "เมนูผู้ใช้"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "area"
+msgstr "พื้นที่ที่ตีกรอบ"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "button"
+msgstr "ปุ่ม"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "column"
+msgstr "คอลัมน์"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "field"
+msgstr "ช่อง"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "menu"
+msgstr "เมนู"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "screen"
+msgstr "หน้าจอ"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "tab"
+msgstr "แท็บ"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "zone"
+msgstr "ส่วน"

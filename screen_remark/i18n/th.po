@@ -37,33 +37,9 @@ msgstr "ปุ่มหนึ่ง"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "A card"
-msgstr "การ์ดใบหนึ่ง"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "A column of the board"
-msgstr "คอลัมน์หนึ่งของบอร์ด"
-
-#. module: screen_remark
-#. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_panel.js:0
 msgid "A field"
 msgstr "ช่องหนึ่ง"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "A group of the list"
-msgstr "กลุ่มหนึ่งในรายการ"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "A line of the list"
-msgstr "บรรทัดหนึ่งในรายการ"
 
 #. module: screen_remark
 #: model:ir.model.constraint,message:screen_remark.constraint_screen_remark_place_key_unique
@@ -373,7 +349,7 @@ msgstr "ชี้สิ่งที่ทำให้คุณติดขัด
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/screen_remark.xml:0
+#: code:addons/screen_remark/static/src/remark_service.js:0
 msgid "Point at what troubles you, then click it, or drag around it."
 msgstr "ชี้ไปที่สิ่งที่ทำให้คุณติดขัด แล้วคลิก หรือลากกรอบรอบสิ่งนั้น"
 
@@ -409,13 +385,14 @@ msgstr "ข้อมูล"
 
 #. module: screen_remark
 #. odoo-javascript
+#: code:addons/screen_remark/static/src/remark_service.js:0
 #: code:addons/screen_remark/static/src/screen_remark.xml:0
 msgid "Remark"
 msgstr "ข้อสังเกต"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/screen_remark.xml:0
+#: code:addons/screen_remark/static/src/remark_service.js:0
 msgid "Remark here"
 msgstr "แจ้งที่นี่"
 
@@ -513,12 +490,6 @@ msgid "State"
 msgstr "สถานะ"
 
 #. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/screen_remark.xml:0
-msgid "Stop"
-msgstr "หยุด"
-
-#. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__stops
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_list
 #: model_terms:ir.ui.view,arch_db:screen_remark.view_screen_remark_search
@@ -554,21 +525,9 @@ msgstr "คอลัมน์ %(label)s"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "The company"
-msgstr "บริษัท"
-
-#. module: screen_remark
-#. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_panel.js:0
 msgid "The field %(label)s"
 msgstr "ช่อง %(label)s"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "The filters on the side"
-msgstr "ตัวกรองด้านข้าง"
 
 #. module: screen_remark
 #. odoo-javascript
@@ -578,51 +537,9 @@ msgstr "เมนู %(label)s"
 
 #. module: screen_remark
 #. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "The messages and the history"
-msgstr "ข้อความและประวัติ"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "The page numbers"
-msgstr "เลขหน้า"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "The path at the top"
-msgstr "เส้นทางด้านบน"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "The search"
-msgstr "ช่องค้นหา"
-
-#. module: screen_remark
-#. odoo-javascript
 #: code:addons/screen_remark/static/src/remark_panel.js:0
 msgid "The tab %(label)s"
 msgstr "แท็บ %(label)s"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "The top bar"
-msgstr "แถบด้านบน"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "The totals"
-msgstr "ยอดรวม"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "The user menu"
-msgstr "เมนูผู้ใช้"
 
 #. module: screen_remark
 #. odoo-python
@@ -713,48 +630,6 @@ msgid "Zone"
 msgstr "ส่วน"
 
 #. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "button"
-msgstr "ปุ่ม"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "column"
-msgstr "คอลัมน์"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "field"
-msgstr "ช่อง"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "menu"
-msgstr "เมนู"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "screen"
-msgstr "หน้าจอ"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "tab"
-msgstr "แท็บ"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "zone"
-msgstr "ส่วน"
-
-#. module: screen_remark
 #: model:ir.model.fields,field_description:screen_remark.field_screen_remark__at_x
 msgid "Clicked across"
 msgstr "ตำแหน่งที่คลิกตามแนวนอน"
@@ -799,12 +674,6 @@ msgstr "ตอนนี้ไม่พบ %(what)s บนหน้าจอน�
 #: code:addons/screen_remark/static/src/remark_service.js:0
 msgid "Which one was pointed at is not kept: here is where they are."
 msgstr "ไม่ได้เก็บไว้ว่าชี้ที่รายการใด: นี่คือตำแหน่งของรายการเหล่านั้น"
-
-#. module: screen_remark
-#. odoo-javascript
-#: code:addons/screen_remark/static/src/words.js:0
-msgid "area"
-msgstr "พื้นที่ที่ตีกรอบ"
 
 #. module: screen_remark
 #. odoo-javascript

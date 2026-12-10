@@ -5,8 +5,8 @@
  * outline lets the pointer through.
  */
 
+import { rectOf } from "@screen_point/zone";
 import { Component, onWillUnmount, useEffectOn, useElement, useService, useSharedState } from "./odoo";
-import { rectOf } from "./zone";
 
 const DOT = 14; // pixels, the width of the point
 // pixels: on a smaller thing the outline says enough, and the point would hide its words

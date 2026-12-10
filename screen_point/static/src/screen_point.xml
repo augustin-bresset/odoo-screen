@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="screen_point.Overlay">
+        <div class="o_screen_point o_screen_point_layer" t-att-class="this.state.mode ? 'o_' + this.state.mode + ' ' + this.own('layer') : ''">
+            <t t-if="this.mode">
+                <div class="o_screen_point_band" t-att-class="this.own('band')" role="status">
+                    <span t-out="this.mode.hint"/>
+                    <button type="button" class="btn btn-sm btn-light" t-on-click="() => this.pointing.stop()">Stop</button>
+                </div>
+                <div class="o_screen_point_outline" t-att-class="this.own('outline')" t-ref="this.outline" style="display: none">
+                    <div t-if="this.state.zone" class="o_screen_point_tag" t-att-class="this.own('tag')">
+                        <span class="o_screen_point_tag_label" t-att-class="this.own('tag_label')" t-if="this.state.zone.label" t-out="this.state.zone.label"/>
+                        <span class="o_screen_point_tag_kind" t-att-class="this.own('tag_kind')" t-out="this.words[this.state.zone.area ? 'area' : this.state.zone.element]"/>
+                        <button t-if="this.state.armed" type="button" class="btn btn-sm btn-primary o_screen_point_here" t-att-class="this.own('here')"
+                                t-on-click="() => this.openFromTag()" t-out="this.mode.here"/>
+                    </div>
+                </div>
+                <div class="o_screen_point_area" t-att-class="this.own('area')" t-ref="this.rubber" style="display: none"/>
+                <t t-if="this.state.panel and this.mode.Panel" t-component="this.mode.Panel" t-key="this.state.panel.key"/>
+            </t>
+            <div t-if="!this.state.mode and this.floats.length" class="o_screen_point_floats">
+                <button t-foreach="this.floats" t-as="mode" t-key="mode.name" type="button"
+                        class="btn btn-primary o_screen_point_float" t-attf-class="o_{{ mode.name }}_float"
+                        t-on-mousedown.prevent="() => {}" t-on-click="() => this.pointing.start(mode.name)">
+                    <i class="oi me-1" t-att-data-icon="mode.icon" aria-hidden="true"/><t t-out="mode.word"/>
+                </button>
+            </div>
+        </div>
+    </t>
+</templates>

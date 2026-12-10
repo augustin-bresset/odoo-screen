@@ -1,0 +1,110 @@
+// The colour of the mode that is on: apart from Odoo's own, so that a mode is never mistaken for the
+// page. A module gives its mode its colour on its layer: `.o_<name>_layer { --screen-point-colour: ...; }`.
+.o_screen_point_layer {
+    --screen-point-colour: #3d4f6e;
+    position: relative;
+    // above dialogs and popovers (1050 to 1070), and above the windows a screen draws itself, whatever theirs
+    z-index: 100000;
+}
+
+body.o_screen_point_on {
+    cursor: crosshair;
+    // a press that moves draws an area: it selects no text of the page
+    user-select: none;
+    .o_screen_point textarea {
+        user-select: text;
+    }
+    * {
+        cursor: crosshair !important;
+    }
+    .o_screen_point,
+    .o_screen_point * {
+        cursor: auto !important;
+    }
+    .o_screen_point button,
+    .o_screen_point label,
+    .o_screen_point input[type="checkbox"] {
+        cursor: pointer !important;
+    }
+}
+
+.o_screen_point_band {
+    position: fixed;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1091;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px 6px 14px;
+    border-radius: 0 0 8px 8px;
+    background: var(--screen-point-colour);
+    color: #fff;
+    font-size: 0.95rem;
+}
+
+.o_screen_point_outline {
+    position: fixed;
+    pointer-events: none;
+    border: 2px solid var(--screen-point-colour);
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--screen-point-colour) 8%, transparent);
+    z-index: 1090;
+}
+
+// The area being drawn, while the button of the mouse is held.
+.o_screen_point_area {
+    position: fixed;
+    pointer-events: none;
+    border: 2px dashed var(--screen-point-colour);
+    background: color-mix(in srgb, var(--screen-point-colour) 12%, transparent);
+    z-index: 1090;
+}
+
+.o_screen_point_tag {
+    position: absolute;
+    left: -2px;
+    bottom: 100%;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 420px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--screen-point-colour);
+    color: #fff;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    // drawn over a small thing at the top of the screen, the tag must not take the click meant for it
+    pointer-events: none;
+    .o_screen_point_here {
+        pointer-events: auto;
+    }
+    .o_screen_point_tag_label {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .o_screen_point_tag_kind {
+        opacity: 0.8;
+    }
+}
+
+.o_tag_inside .o_screen_point_tag {
+    bottom: auto;
+    top: 2px;
+    left: 2px;
+    margin-bottom: 0;
+}
+
+// The buttons of the modes, while the bar at the top cannot be reached.
+.o_screen_point_floats {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1089;
+    display: flex;
+    gap: 8px;
+}

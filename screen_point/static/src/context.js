@@ -6,25 +6,29 @@
  *
  * - `data-remark-where`: the words the person reads ("Model R123 › Labor");
  * - `data-remark-state`: JSON, `{"<screen>": {<member>: <id, flag or name>}}`,
- *   given back to the screen by "Go there" in `sessionStorage`, under
- *   `screen_remark:restore`.
+ *   given back to the screen by "Go there" of screen_remark in
+ *   `sessionStorage`, under `screen_remark:restore`.
+ *
+ * The attributes keep the name they had when remarking was the only mode:
+ * the screens of the suites declare them.
  *
  * Plain DOM, as zone.js.
  */
+
+import { ACTION_MANAGER } from "./odoo_dom";
 
 export const AROUND = " \u203a "; // between the labels of what is around a thing, outermost first
 export const RESTORE = "screen_remark:restore";
 
 const WHERE = "data-remark-where";
 const STATE = "data-remark-state";
-const SCREEN = ".o_action_manager"; // where screens are, also under a dialog
 const MAX_WHERE = 300;
 const MAX_STATE = 1000;
 
 const isMembers = (value) => !!value && typeof value === "object" && !Array.isArray(value);
 
 function declaring() {
-    return [...document.querySelectorAll(`${SCREEN} [${STATE}]`)].filter((el) => el.getClientRects().length);
+    return [...document.querySelectorAll(`${ACTION_MANAGER} [${STATE}]`)].filter((el) => el.getClientRects().length);
 }
 
 /** The state the screen shown declares now, as `{"<screen>": {...}}`; empty when it declares none. */

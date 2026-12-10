@@ -2,37 +2,17 @@
 <templates xml:space="preserve">
 
     <t t-name="screen_remark.Overlay">
-        <div class="o_screen_remark o_screen_remark_layer">
-            <t t-if="this.state.on">
-                <div class="o_screen_remark_band" role="status">
-                    <span>Point at what troubles you, then click it, or drag around it.</span>
-                    <button type="button" class="btn btn-sm btn-light" t-on-click="() => this.remarks.stop()">Stop</button>
-                </div>
-                <div class="o_screen_remark_outline" t-ref="this.outline" style="display: none">
-                    <div t-if="this.state.zone" class="o_screen_remark_tag">
-                        <span class="o_screen_remark_tag_label" t-if="this.state.zone.label" t-out="this.state.zone.label"/>
-                        <span class="o_screen_remark_tag_kind" t-out="this.words[this.state.zone.area ? 'area' : this.state.zone.element]"/>
-                        <button t-if="this.state.armed" type="button" class="btn btn-sm btn-primary o_screen_remark_here"
-                                t-on-click="() => this.openFromTag()">Remark here</button>
-                    </div>
-                </div>
-                <div class="o_screen_remark_area" t-ref="this.rubber" style="display: none"/>
-                <RemarkPanel t-if="this.state.panel" t-key="this.state.panel.key"/>
-            </t>
-            <RemarkSpot t-if="this.state.shown and !this.state.on"/>
+        <div class="o_screen_point o_screen_point_layer o_screen_remark o_screen_remark_layer">
+            <RemarkSpot t-if="this.state.shown and !this.points.mode"/>
             <div t-if="this.state.justSent" class="o_screen_remark_sent" role="status">Sent. The answer will be in My remarks.</div>
-            <button t-if="this.local.floating and !this.state.on" type="button"
-                    class="btn btn-primary o_screen_remark_float" t-on-mousedown.prevent="() => {}" t-on-click="() => this.remarks.start()">
-                <i class="oi me-1" data-icon="my_location" aria-hidden="true"/>Remark
-            </button>
         </div>
     </t>
 
     <t t-name="screen_remark.Spot">
-        <div t-if="this.shown.zone" class="o_screen_remark_outline o_screen_remark_spot" t-ref="this.box" style="display: none">
-            <div class="o_screen_remark_tag">
-                <span class="o_screen_remark_tag_label" t-if="this.shown.label" t-out="this.shown.label"/>
-                <span class="o_screen_remark_tag_kind" t-out="this.shown.kind"/>
+        <div t-if="this.shown.zone" class="o_screen_point_outline o_screen_remark_outline o_screen_remark_spot" t-ref="this.box" style="display: none">
+            <div class="o_screen_point_tag o_screen_remark_tag">
+                <span class="o_screen_point_tag_label o_screen_remark_tag_label" t-if="this.shown.label" t-out="this.shown.label"/>
+                <span class="o_screen_point_tag_kind o_screen_remark_tag_kind" t-out="this.shown.kind"/>
                 <button type="button" class="btn btn-sm o_screen_remark_spot_close" title="Close" aria-label="Close"
                         t-on-click="() => this.close()">
                     <span aria-hidden="true">×</span>
@@ -40,7 +20,7 @@
             </div>
             <div t-if="this.shown.dot" class="o_screen_remark_dot" t-ref="this.dot"/>
         </div>
-        <div t-if="this.shown.note" class="o_screen_remark_band o_screen_remark_spot_note" role="status">
+        <div t-if="this.shown.note" class="o_screen_point_band o_screen_remark_band o_screen_remark_spot_note" role="status">
             <span t-out="this.shown.note"/>
             <button type="button" class="btn btn-sm btn-light" t-on-click="() => this.close()">Close</button>
         </div>
@@ -71,15 +51,15 @@
     </t>
 
     <t t-name="screen_remark.Systray">
-        <div class="o_screen_remark o_screen_remark_systray d-flex align-items-center">
-            <button type="button" class="o_nav_entry btn o_screen_remark_toggle" t-att-class="{ active: this.state.on }"
-                    t-att-aria-pressed="this.state.on ? 'true' : 'false'" title="Point at what troubles you on this screen"
+        <div class="o_screen_point o_screen_remark o_screen_remark_systray d-flex align-items-center">
+            <button type="button" class="o_nav_entry btn o_screen_remark_toggle" t-att-class="{ active: this.remarks.on }"
+                    t-att-aria-pressed="this.remarks.on ? 'true' : 'false'" title="Point at what troubles you on this screen"
                     t-on-mousedown.prevent="() => {}" t-on-click="() => this.toggle()">
                 <i class="oi" data-icon="my_location" aria-hidden="true"/>
                 <span class="d-none d-md-inline ms-1">Remark</span>
                 <span t-if="this.state.unseen" class="badge rounded-pill o_screen_remark_unseen ms-1" title="Remarks not seen yet" t-out="this.state.unseen"/>
             </button>
-            <Dropdown position="'bottom-end'" menuClass="'o_screen_remark o_screen_remark_mine'" onOpened="() => this.onOpened()">
+            <Dropdown position="'bottom-end'" menuClass="'o_screen_point o_screen_remark o_screen_remark_mine'" onOpened="() => this.onOpened()">
                 <button type="button" class="o_nav_entry btn o_screen_remark_mine_toggle" title="My remarks">
                     <i class="oi" data-icon="arrow_drop_down" aria-hidden="true"/>
                     <span t-if="this.state.unread" class="badge rounded-pill o_screen_remark_count" t-out="this.state.unread"/>

@@ -1,21 +1,22 @@
 /**
- * The state of remarking, shared by the systray button and the overlay:
- * whether the mode is on, what is pointed at, whether the panel is open,
- * and how many answers wait. Sending and reading go through here.
+ * Remarking: a mode of pointing (see screen_point), and its state, shared by
+ * the systray button, the panel and the overlay: what "Go there" shows, and
+ * how many answers wait. Sending and reading go through here.
+ *
+ * Whether the mode is on, what is pointed at and whether the panel is open
+ * are in the state of the service `screen_point`.
  */
 
+import { RESTORE, shows } from "@screen_point/context";
+import { findSpot, openTabOf } from "@screen_point/find";
+import { ELEMENT_WORDS, worded } from "@screen_point/words";
 import { _t } from "@web/core/l10n/translation";
-import { clickOn } from "./click";
-import { RESTORE, shows } from "./context";
-import { findSpot, openTabOf } from "./find";
-import { browser, registry, SCREEN_SHOWN, sharedState, shownNow } from "./odoo";
-import { placeOf } from "./place";
+import { addAction, browser, defineService, SCREEN_SHOWN, sharedState } from "./odoo";
+import { RemarkPanel } from "./remark_panel";
 import { valuesShown } from "./values";
-import { ELEMENT_WORDS, worded } from "./words";
-import { forget } from "./zone";
 
+export const MODE = "screen_remark"; // the name of the mode of remarking
 const ASK_EVERY = 10 * 60 * 1000; // how often the count of answers is asked again
-const CLICKED_KEEPS_ON = 10 * 1000; // ms during which a screen opened by "Click" keeps the mode on
 
 // "Go there": what to show, kept while the screen is opened again (the page is loaded anew).
 const GO = "screen_remark:go";
@@ -68,21 +69,17 @@ function staysHere(url) {
     }
 }
 
-export const screenRemarkService = {
-    dependencies: ["orm", "action", "menu", "bus_service", "notification"],
-    start(env, { orm, action, menu, bus_service, notification }) {
+defineService(
+    MODE,
+    ["screen_point", "orm", "bus_service", "notification"],
+    (env, { screen_point: pointing, orm, bus_service, notification }) => {
         const state = sharedState({
-            on: false,
-            zone: null, // what is pointed at: {el, also, element, name, label, within, hit}; hit: {el, x, y} clicked
-            armed: false, // by touch: the zone is chosen, the panel not open yet
-            panel: null, // {place, screenName, key} while the panel is open
             shown: null, // what "Go there" shows: {spot, zone, dot, label, kind, note, where}
             unread: 0,
             unseen: null, // for those who answer: how many remarks wait, not seen yet (null: not one of them)
             justSent: false,
         });
 
-        let clickedAt = 0; // when "Click" gave the page its click
         let values = ""; // what the page showed when the panel opened
 
         /** The values on the page now; a remark is made all the same without them. */
@@ -95,12 +92,25 @@ export const screenRemarkService = {
             }
         }
 
-        function clear() {
-            values = "";
-            state.zone = null;
-            state.armed = false;
-            state.panel = null;
-        }
+        pointing.add({
+            name: MODE,
+            hint: _t("Point at what troubles you, then click it, or drag around it."),
+            here: _t("Remark here"),
+            word: _t("Remark"),
+            icon: "my_location",
+            toggle: ".o_screen_remark_toggle",
+            Panel: RemarkPanel,
+            onStart() {
+                state.shown = null;
+                state.justSent = false;
+            },
+            onOpen(zone) {
+                values = readValues(zone);
+            },
+            onStop() {
+                values = "";
+            },
+        });
 
         /** Show where `spot` points, as it was found (null: not found); `note` when there is a reason to say. */
         function show(spot, found, note) {
@@ -138,7 +148,7 @@ export const screenRemarkService = {
             const opened = new Set();
             let best = null;
             const look = () => {
-                if (state.on) {
+                if (pointing.state.mode) {
                     return; // a remark is being made: the spot would be in the way
                 }
                 if (!back) {
@@ -185,78 +195,20 @@ export const screenRemarkService = {
 
         const remarks = {
             state,
-            start() {
-                clear();
-                state.shown = null;
-                state.justSent = false;
-                state.on = true;
-            },
-            stop() {
-                clear();
-                clickedAt = 0;
-                state.on = false;
+            /** Whether the mode of remarking is the one that is on. */
+            get on() {
+                return pointing.state.mode === MODE;
             },
             toggle() {
-                state.on ? remarks.stop() : remarks.start();
-            },
-            /** `zone` as zoneAt found it, or null: kept with the module's words where the page gives none. */
-            point(zone) {
-                state.zone = worded(zone);
-                state.armed = false;
-            },
-            /** The panel, on `zone` as zoneAt found it; on what is pointed at when none is given. */
-            open(zone) {
-                if (zone) {
-                    state.zone = worded(zone);
-                }
-                if (!state.zone) {
-                    return;
-                }
-                state.armed = false;
-                values = readValues(state.zone); // before the panel covers the page
-                state.panel = placeOf(shownNow({ action, menu }), state.zone);
-            },
-            close() {
-                if (state.panel && state.zone?.area) {
-                    state.zone = null; // an area is drawn again, not pointed at again
-                }
-                state.panel = null;
-                state.armed = false;
-            },
-            /**
-             * Whether what was pointed at can be given its click: an element was clicked. Also where it
-             * has no name and is said as the screen or the window: a line of a table a suite draws, an
-             * item of a list, may open on a click, and the page does not tell which does.
-             */
-            canClick() {
-                return !!state.zone?.hit?.el?.isConnected;
-            },
-            /**
-             * "Click": the remark is left (what was typed stays a draft of its place), and the element
-             * that was under the pointer gets the click, as without the mode; the mode stays on.
-             */
-            clickThrough() {
-                if (!remarks.canClick()) {
-                    return;
-                }
-                const { el, x, y } = state.zone.hit;
-                clear();
-                clickedAt = Date.now();
-                // once this click on the panel is over, so that the page sees only the one it is given
-                browser.setTimeout(() => {
-                    if (state.on && el.isConnected) {
-                        clickOn(el, x, y);
-                        forget(); // the page may have drawn something new
-                    }
-                }, 0);
+                pointing.toggle(MODE);
             },
             async send({ text, blocking }) {
-                const said = { ...state.panel.place, text: text || false, blocking: !!blocking };
+                const said = { ...pointing.state.panel.place, text: text || false, blocking: !!blocking };
                 if (values) {
                     said.screen_values = values;
                 }
                 await orm.create("screen.remark", [said]);
-                remarks.stop();
+                pointing.stop();
                 state.justSent = true;
                 browser.setTimeout(() => (state.justSent = false), 3000);
                 await remarks.count();
@@ -328,28 +280,18 @@ export const screenRemarkService = {
                 });
             }
         });
-        // A change of screen ends the mode, and what "Go there" shows: what was pointed at is gone.
+        // A change of screen ends what "Go there" shows: what was pointed at is gone.
         env.bus.addEventListener(SCREEN_SHOWN, () => {
-            if (state.on && !state.panel) {
-                // a screen opened by "Click" is where the person goes on remarking
-                if (Date.now() - clickedAt < CLICKED_KEEPS_ON) {
-                    forget();
-                } else {
-                    remarks.stop();
-                }
-            }
             if (state.shown && state.shown.where !== here()) {
                 state.shown = null;
             }
             seekPending();
         });
         return remarks;
-    },
-};
-
-registry.category("services").add("screen_remark", screenRemarkService);
+    }
+);
 
 // "Go there" on the screen of those who answer: the server gives the spot of the remark.
-registry.category("actions").add("screen_remark.go", (env, action) => {
+addAction("screen_remark.go", (env, action) => {
     env.services.screen_remark.goTo(action.params);
 });

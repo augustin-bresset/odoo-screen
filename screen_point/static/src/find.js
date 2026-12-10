@@ -1,26 +1,38 @@
 /**
- * The way back of zone.js: the thing a remark points at, found again on its
- * screen by the names the remark kept of it, to show it ("Go there").
+ * The way back of zone.js: a thing that was pointed at, found again on its
+ * screen by the names kept of it (its place, see place.js), to show it.
  *
  * Plain DOM, as zone.js. Each element that could be the thing is said by
- * zone.js, and kept when it is said as the remark said it: the same kind,
+ * zone.js, and kept when it is said as it was said then: the same kind,
  * the same name (without a name, the same label), around it the same
- * things. A label is in the words of the remark's author: a thing without a
- * name is found again only on a screen in that language.
+ * things. A label is in the words of who pointed: a thing without a name is
+ * found again only on a screen in that language.
  */
 
+import {
+    ACTION_MANAGER,
+    BOARD,
+    buttonNamed,
+    columnNamed,
+    fieldNamed,
+    LIST,
+    MENUS,
+    menuNamed,
+    SCREEN,
+    SECTION,
+    TAB,
+    tabNamed,
+} from "./odoo_dom";
 import { namesOf } from "./place";
-import { BARE, dialogOf, OWN, PARTS, SECTION, thingAt } from "./zone";
+import { BARE, dialogOf, OWN, PARTS, thingAt } from "./zone";
 
 // The parts a screen has many of: which one was pointed at is not kept (it would be a value), only where they are.
 const MANY = {
-    "web.row": ".o_list_renderer",
-    "web.group": ".o_list_renderer",
-    "web.card": ".o_kanban_renderer",
-    "web.kanban_column": ".o_kanban_renderer",
+    "web.row": LIST,
+    "web.group": LIST,
+    "web.card": BOARD,
+    "web.kanban_column": BOARD,
 };
-// A menu of the top bar may be in a menu that is closed: then the menus of the bar are shown.
-const MENUS = ".o_menu_sections";
 
 const lastOf = (path) => path.split(".").pop();
 
@@ -28,33 +40,32 @@ function shown(el) {
     return el.isConnected && !el.closest(OWN) && el.getClientRects().length > 0;
 }
 
-/** The elements that may be said as the thing a remark points at. */
+/** The elements that may be said as the thing `spot` points at. */
 function candidatesOf(spot) {
     const name = spot.field;
-    const quoted = name && CSS.escape(name);
     switch (spot.element) {
         case "field":
-            return name ? `.o_field_widget[name="${CSS.escape(lastOf(name))}"]` : BARE;
-        case "column": {
-            const column = CSS.escape(lastOf(name || ""));
-            return name ? `th[data-name="${column}"], .o_list_renderer td[name="${column}"]` : null;
-        }
+            return name ? fieldNamed(lastOf(name)) : BARE;
+        case "column":
+            return name ? columnNamed(lastOf(name)) : null;
         case "button":
-            return name ? `button[name="${quoted}"]` : BARE;
+            return name ? buttonNamed(name) : BARE;
         case "tab":
-            return name ? `.o_notebook_headers .nav-link[name="${quoted}"]` : ".o_notebook_headers .nav-link";
+            return name ? tabNamed(name) : TAB;
         case "menu":
-            return name ? `[data-menu-xmlid="${quoted}"]` : null;
+            return name ? menuNamed(name) : null;
         case "zone":
             if (name === "web.section") {
                 return SECTION;
             }
-            return PARTS.find((part) => part.name === name)?.selector || (name ? `[data-remark="${quoted}"]` : null);
+            return (
+                PARTS.find((part) => part.name === name)?.selector || (name ? `[data-remark="${CSS.escape(name)}"]` : null)
+            );
     }
     return null;
 }
 
-/** Whether zone.js says `zone` as the remark said its thing; `around` too: with what is around it. */
+/** Whether zone.js says `zone` as `spot` said its thing; `around` too: with what is around it. */
 function saidAs(zone, spot, around) {
     if (zone.element !== spot.element || (zone.name || "") !== (spot.field || "")) {
         return false;
@@ -68,7 +79,7 @@ function saidAs(zone, spot, around) {
 
 /** The whole of the screen under the dialogs: what is pointed at as "the screen". */
 function screenZone() {
-    const el = document.querySelector(".o_action_manager > .o_action") || document.querySelector(".o_action_manager");
+    const el = document.querySelector(SCREEN) || document.querySelector(ACTION_MANAGER);
     return el && shown(el) ? { el, element: "screen", name: null, label: null } : null;
 }
 
@@ -129,6 +140,7 @@ function findThing(spot) {
         return { zone, exact: saidAs(zone, spot, true) };
     }
     if (spot.element === "menu") {
+        // a menu of the top bar may be in a menu that is closed: then the menus of the bar are shown
         const menus = document.querySelector(MENUS);
         if (menus && shown(menus)) {
             return { zone: { el: menus, element: "zone", name: "web.navbar", label: null }, many: true };
@@ -148,7 +160,7 @@ export function openTabOf(spot, opened) {
         if (kind !== "tab" || !name || opened.has(name)) {
             continue;
         }
-        const tab = document.querySelector(`.o_notebook_headers .nav-link[name="${CSS.escape(name)}"]`);
+        const tab = document.querySelector(tabNamed(name));
         if (!tab || !shown(tab)) {
             continue;
         }

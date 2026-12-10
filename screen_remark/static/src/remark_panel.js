@@ -5,8 +5,8 @@
  */
 
 import { _t } from "@web/core/l10n/translation";
+import { OWN, rectOf } from "@screen_point/zone";
 import { browser, Component, onMounted, useElement, useOwnState, useService, useSharedState } from "./odoo";
-import { rectOf } from "./zone";
 
 const WIDTH = 340;
 const MAX_TEXT = 2000;
@@ -89,7 +89,7 @@ function areaSentence(place, on) {
 /** Whether a field of the page holds the cursor: a list it opened closes if the cursor leaves it. */
 function pageHoldsCursor() {
     const el = document.activeElement;
-    return !!el && !el.closest(".o_screen_remark") && el.matches("input, select, textarea, [contenteditable=''], [contenteditable='true']");
+    return !!el && !el.closest(OWN) && el.matches("input, select, textarea, [contenteditable=''], [contenteditable='true']");
 }
 
 export class RemarkPanel extends Component {
@@ -97,7 +97,8 @@ export class RemarkPanel extends Component {
 
     setup() {
         this.remarks = useService("screen_remark");
-        this.state = useSharedState(this.remarks.state);
+        this.pointing = useService("screen_point");
+        this.state = useSharedState(this.pointing.state);
         const { place, screenName, key } = this.state.panel;
         this.place = place;
         this.sentence = sentenceOf(place, screenName);
@@ -112,7 +113,7 @@ export class RemarkPanel extends Component {
         });
         this.textarea = useElement("textarea");
         this.maxText = MAX_TEXT;
-        this.canClick = this.remarks.canClick(); // an element was clicked: it can be given its click
+        this.canClick = this.pointing.canClick(); // an element was clicked: it can be given its click
         const zone = this.state.zone;
         const rect = zone?.el?.isConnected ? rectOf(zone) : { top: 80, left: 80, right: 80, bottom: 80 };
         this.position = panelPosition(rect);
@@ -187,11 +188,11 @@ export class RemarkPanel extends Component {
 
     /** The remark is left, what was typed kept as a draft of this place; the page gets the click. */
     clickThrough() {
-        this.remarks.clickThrough();
+        this.pointing.clickThrough();
     }
 
     cancel() {
         this.dropDraft();
-        this.remarks.close();
+        this.pointing.close();
     }
 }

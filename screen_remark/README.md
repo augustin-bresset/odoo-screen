@@ -126,8 +126,19 @@ author, the instant and the groups; it drops what does not pass its checks
 break; the page checks it again before it follows it) and refuses more than
 20 remarks a minute from one person (`screen_remark.per_minute`).
 
-The module depends on `web` and on `bus`, by which the server tells those
-who answer of a new remark.
+The module depends on `screen_point`, which finds what is pointed at and
+says where it is, and on `bus`, by which the server tells those who answer
+of a new remark.
+
+### Coming from a version before 20.0.1.8.0
+
+Until then the module did the pointing itself. Update it as any module
+(`-u screen_remark`, or **Upgrade** in Apps after **Update Apps List**):
+Odoo installs `screen_point` with it, as it is now a dependency, and
+nothing is to be moved in the database. The folder `screen_point` must be
+in the `addons_path` beside this one; do not start Odoo on the new code
+without updating, or the page of `screen_remark` asks for files of a
+module that is not installed.
 
 ### The values shown then
 

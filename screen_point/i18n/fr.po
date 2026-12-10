@@ -1,0 +1,148 @@
+# French translation of screen_point.
+# This file contains the translation of the following modules:
+# 	* screen_point
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20250606\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-13 11:15+0000\n"
+"PO-Revision-Date: 2026-11-13 11:15+0000\n"
+"Last-Translator: \n"
+"Language-Team: French\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "A card"
+msgstr "Une carte"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "A column of the board"
+msgstr "Une colonne du tableau"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "A group of the list"
+msgstr "Un groupe de la liste"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "A line of the list"
+msgstr "Une ligne de la liste"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/screen_point.xml:0
+msgid "Stop"
+msgstr "Arrêter"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The company"
+msgstr "La société"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The filters on the side"
+msgstr "Les filtres sur le côté"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The messages and the history"
+msgstr "Les messages et l'historique"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The page numbers"
+msgstr "Les numéros de page"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The path at the top"
+msgstr "Le chemin en haut"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The search"
+msgstr "La recherche"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The top bar"
+msgstr "La barre du haut"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The totals"
+msgstr "Les totaux"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "The user menu"
+msgstr "Le menu de l'utilisateur"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "area"
+msgstr "zone encadrée"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "button"
+msgstr "bouton"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "column"
+msgstr "colonne"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "field"
+msgstr "champ"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "menu"
+msgstr "menu"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "screen"
+msgstr "écran"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "tab"
+msgstr "onglet"
+
+#. module: screen_point
+#. odoo-javascript
+#: code:addons/screen_point/static/src/words.js:0
+msgid "zone"
+msgstr "zone"

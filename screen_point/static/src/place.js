@@ -1,8 +1,8 @@
 /**
  * Which screen a zone is on, as Odoo names it: the action, the view, the
  * model, the record, the menu, the address. Each member only when it is
- * known; a member that cannot be read is left out, and the remark is still
- * made.
+ * known; a member that cannot be read is left out, and the place is still
+ * said.
  *
  * Plain values in, plain values out: what the web client shows is read by
  * `shownNow` (odoo.js). What is around the zone in the page (a tab, a list,

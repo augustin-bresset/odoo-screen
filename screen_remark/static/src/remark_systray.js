@@ -6,11 +6,11 @@
 
 import { _t } from "@web/core/l10n/translation";
 import {
+    addSystray,
     Component,
     deserializeDateTime,
     Dropdown,
     formatDateTime,
-    registry,
     useOwnState,
     useService,
     useSharedState,
@@ -59,4 +59,4 @@ export class RemarkSystray extends Component {
     }
 }
 
-registry.category("systray").add("screen_remark", { Component: RemarkSystray }, { sequence: 30 });
+addSystray("screen_remark", RemarkSystray, 30);
