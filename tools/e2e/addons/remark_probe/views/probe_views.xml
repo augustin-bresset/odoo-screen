@@ -7,7 +7,7 @@
             <form>
                 <header>
                     <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft'"/>
-                    <button name="action_split" type="object" string="Split"/>
+                    <button name="action_split" type="object" string="Split" help="Cuts the lot in equal parts."/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>

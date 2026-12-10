@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The page driven by a headless browser: a throwaway Odoo with screen_remark,
-# screen_use and the probe, then the tests of tools/e2e.
+# The page driven by a headless browser: a throwaway Odoo with screen_point, screen_remark,
+# screen_info, screen_use and the probe, then the tests of tools/e2e.
 #
 #   tools/e2e/run.sh                 every test
 #   tools/e2e/run.sh -k zones        some (pytest arguments)
@@ -13,7 +13,7 @@ port="${BONE_ODOO_PORT:-8095}"
 [ -z "${KEEP:-}" ] && trap '"${compose[@]}" down >/dev/null 2>&1' EXIT
 until "${compose[@]}" exec -T db pg_isready -U odoo >/dev/null 2>&1; do sleep 1; done
 if ! "${compose[@]}" exec -T db psql -U odoo -lqt | cut -d'|' -f1 | grep -qw odoo_screen_test; then
-  "${compose[@]}" run --rm --no-deps -T odoo -d odoo_screen_test -i screen_remark,screen_use,remark_probe \
+  "${compose[@]}" run --rm --no-deps -T odoo -d odoo_screen_test -i screen_point,screen_remark,screen_info,screen_use,remark_probe \
     --stop-after-init --log-level=warn >/dev/null
 fi
 "${compose[@]}" up -d odoo >/dev/null 2>&1

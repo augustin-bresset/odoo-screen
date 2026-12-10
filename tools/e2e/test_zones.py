@@ -205,7 +205,7 @@ def test_inside_a_dialog(signed_in):
     assert zone_at(page, ".o_dialog .o_field_widget[name=parts] input")["label"] == "Parts"
     assert zone_at(page, ".o_dialog button[name=action_apply]")["name"] == "action_apply"
     title = page.evaluate(
-        """() => odoo.loader.modules.get("@screen_remark/zone").dialogOf(document.querySelector(".o_dialog input"))"""
+        """() => odoo.loader.modules.get("@screen_point/zone").dialogOf(document.querySelector(".o_dialog input"))"""
     )
     assert title == "Split the lot"
 
@@ -321,7 +321,7 @@ def test_a_label_wrapping_its_field_is_read_without_the_field(signed_in):
     box = page.locator(".o_probe_department").bounding_box()
     found = page.evaluate(
         """([x, y]) => {
-            const z = odoo.loader.modules.get("@screen_remark/zone").zoneAt(x, y);
+            const z = odoo.loader.modules.get("@screen_point/zone").zoneAt(x, y);
             return z && { element: z.element, name: z.name, label: z.label };
         }""",
         [box["x"] + 10, box["y"] + 8],

@@ -21,6 +21,7 @@ WINDOWS = ".o_dialog, .o_probe_prices, .o_probe_models"
 PEOPLE = {
     "worker": ("Wan Worker", ["base.group_user"]),
     "reader": ("Kim Reader", ["base.group_user", "screen_remark.group_remark_reader"]),
+    "keeper": ("Kit Keeper", ["base.group_user", "screen_info.group_info_technical"]),
 }
 
 
@@ -126,7 +127,7 @@ def zone_at(page: Page, selector: str, within: bool = False) -> dict[str, Any] |
     assert box, f"{selector} is not on the screen"
     return page.evaluate(
         """([x, y, within]) => {
-            const z = odoo.loader.modules.get("@screen_remark/zone").zoneAt(x, y);
+            const z = odoo.loader.modules.get("@screen_point/zone").zoneAt(x, y);
             if (!z) {
                 return null;
             }
@@ -144,7 +145,7 @@ def labels_of(page: Page, scope: str) -> list[str]:
     """Every label zoneAt gives on the elements of `scope`: the things' own, and those of what is around them."""
     return page.evaluate(
         """(scope) => {
-            const { zoneAt } = odoo.loader.modules.get("@screen_remark/zone");
+            const { zoneAt } = odoo.loader.modules.get("@screen_point/zone");
             const found = new Set();
             for (const el of document.querySelectorAll(scope)) {
                 const r = el.getBoundingClientRect();

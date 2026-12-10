@@ -8,7 +8,7 @@ class RemarkProbe(models.Model):
     _screen_use = {"web_read": "remark_probe.action_probe/lot"}
 
     name = fields.Char("Lot", required=True)
-    weight = fields.Float("Weight")
+    weight = fields.Float("Weight", help="What the lot weighs, in grams.")  # a help, for screen_info
     note = fields.Text("Note")
     state = fields.Selection([("draft", "Draft"), ("confirmed", "Confirmed")], default="draft")
     line_ids = fields.One2many("remark.probe.line", "probe_id", "Pieces")
