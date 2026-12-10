@@ -147,7 +147,6 @@ cannot be deleted; the remarks keep its code.
 Remarks dealt with are deleted after 365 days
 (`screen_remark.keep_done_days`, 0 keeps them).
 
-To read them outside Odoo, `bone odoo query remarks` gives the read-only export.
 
 ## Screens a suite draws itself
 
@@ -211,6 +210,5 @@ attributes, and without depending on this module:
 
 English, French and Thai: the module's own translations (`i18n/*.po`), as
 every Odoo module carries them, so that a person reads the module in the
-language Odoo shows them. bone itself speaks English: these files are the
-module's, not bone's. The Thai is a draft until a Thai speaker reads it
+language Odoo shows them. The Thai is a draft until a Thai speaker reads it
 (`i18n/th.po` says so at its top).
