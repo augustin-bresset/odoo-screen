@@ -1,0 +1,29 @@
+# A throwaway Odoo 20 and its database, for the modules' tests only.
+# Never point it at a company's database.
+#
+# ODOO_IMAGE runs them on another build, or on the next version to see
+# what it would break: ODOO_IMAGE=odoo:21.0 tools/test.sh
+name: odoo-screen-test
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+    tmpfs:
+      - /var/lib/postgresql/data
+  odoo:
+    image: ${ODOO_IMAGE:-odoo:20.0}
+    depends_on: [db]
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: odoo
+    volumes:
+      - ..:/mnt/odoo-screen:ro
+      - ./e2e/addons:/mnt/probe:ro
+      - ./odoo.test.conf:/etc/odoo/odoo.conf:ro
+    ports:
+      - "127.0.0.1:${BONE_ODOO_PORT:-8095}:8069"
+    command: ["--db-filter=^odoo_screen_test$$"]

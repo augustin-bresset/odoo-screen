@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_probe_form" model="ir.ui.view">
+        <field name="name">remark.probe.form</field>
+        <field name="model">remark.probe</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_split" type="object" string="Split"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_lines" type="object" class="oe_stat_button" icon="fa-list" string="Pieces"/>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Measures" name="measures">
+                            <field name="weight"/>
+                            <field name="secret"/>
+                            <field name="origin"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Pieces" name="pieces">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="label"/>
+                                    <field name="amount" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="A note on the lot"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_probe_list" model="ir.ui.view">
+        <field name="name">remark.probe.list</field>
+        <field name="model">remark.probe</field>
+        <field name="arch" type="xml">
+            <list><field name="name"/><field name="weight" sum="Total weight"/><field name="secret"/><field name="state"/></list>
+        </field>
+    </record>
+    <record id="view_probe_kanban" model="ir.ui.view">
+        <field name="name">remark.probe.kanban</field>
+        <field name="model">remark.probe</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state"><templates><t t-name="card"><field name="name" class="fw-bold"/><field name="weight"/></t></templates></kanban>
+        </field>
+    </record>
+    <record id="view_probe_split_form" model="ir.ui.view">
+        <field name="name">remark.probe.split.form</field>
+        <field name="model">remark.probe.split</field>
+        <field name="arch" type="xml">
+            <form>
+                <group><field name="parts"/></group>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button special="cancel" string="Cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_probe" model="ir.actions.act_window">
+        <field name="name">Lots</field>
+        <field name="res_model">remark.probe</field>
+        <field name="view_mode">list,kanban,form</field>
+    </record>
+    <record id="action_workshop" model="ir.actions.client">
+        <field name="name">Workshop</field>
+        <field name="tag">remark_probe.workshop</field>
+    </record>
+
+    <menuitem id="menu_probe_root" name="Probe" sequence="1"/>
+    <menuitem id="menu_probe_lots" name="Lots" parent="menu_probe_root" action="action_probe" sequence="1"/>
+    <menuitem id="menu_probe_workshop" name="Workshop" parent="menu_probe_root" action="action_workshop" sequence="2"/>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_probe,probe,remark.probe,base.group_user,crud,
+access_probe_line,probe line,remark.probe.line,base.group_user,crud,
+access_probe_split,probe split,remark.probe.split,base.group_user,crud,

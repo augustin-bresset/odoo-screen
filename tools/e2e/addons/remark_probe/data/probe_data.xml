@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="probe_lot_one" model="remark.probe">
+        <field name="name">LOT-001</field>
+        <field name="weight">12.5</field>
+        <field name="secret">VALUE-NEVER-IN-A-LABEL</field>
+        <field name="origin">ORIGIN-NEVER-IN-A-LABEL</field>
+    </record>
+    <record id="probe_line_one" model="remark.probe.line">
+        <field name="probe_id" ref="probe_lot_one"/>
+        <field name="label">Ruby</field>
+        <field name="amount">3</field>
+    </record>
+</odoo>
