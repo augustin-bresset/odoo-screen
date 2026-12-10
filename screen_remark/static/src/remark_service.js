@@ -55,6 +55,19 @@ function noteOf(spot, found) {
     return null;
 }
 
+/**
+ * Whether an address stays on this site once the browser has read it. The
+ * browser decides: it drops a tab or a line break, and reads two slashes,
+ * or a slash and a backslash, as the start of another site.
+ */
+function staysHere(url) {
+    try {
+        return new URL(url, window.location.origin).origin === window.location.origin;
+    } catch {
+        return false;
+    }
+}
+
 export const screenRemarkService = {
     dependencies: ["orm", "action", "menu", "bus_service", "notification"],
     start(env, { orm, action, menu, bus_service, notification }) {
@@ -270,7 +283,8 @@ export const screenRemarkService = {
             },
             /** Open the screen of a remark, and show on it where the remark points (its `spot`, see `_spot`). */
             goTo(spot) {
-                if (!spot?.url) {
+                // "Go there" never leads elsewhere, whatever the remark holds
+                if (!spot?.url || !staysHere(spot.url)) {
                     return;
                 }
                 try {

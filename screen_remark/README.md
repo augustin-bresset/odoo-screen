@@ -122,8 +122,12 @@ values (a card, a line, the path at the top, the name of the person in the
 bar) is said in the module's own words ("A card"), under a name of the
 module (`web.card`, `web.row`, `web.breadcrumb`...). The server sets the
 author, the instant and the groups; it drops what does not pass its checks
-(an address must stay inside Odoo) and refuses more than 20 remarks a
-minute from one person (`screen_remark.per_minute`).
+(an address must stay inside Odoo: a path, without a space, a tab or a line
+break; the page checks it again before it follows it) and refuses more than
+20 remarks a minute from one person (`screen_remark.per_minute`).
+
+The module depends on `web` and on `bus`, by which the server tells those
+who answer of a new remark.
 
 ### The values shown then
 

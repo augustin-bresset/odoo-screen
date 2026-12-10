@@ -69,6 +69,38 @@ class TestScreenRemark(TransactionCase):
         self.assertEqual(len(remark.label), 120)
         self.assertFalse(remark.url)
         self.assertFalse(self.make(self.worker, url="//elsewhere.example.com/x").url)
+        self.assertFalse(self.make(self.worker, url="/\t/evil.example/x").url)
+        # what a browser would read as another site: it drops a tab or a line break, and takes a backslash for
+        # a slash (asked of the check itself: a minute holds only so many remarks)
+        for elsewhere in (
+            "https://elsewhere.example.com/",
+            "//elsewhere.example.com/x",
+            "/\t/evil.example/x",
+            "/\n/evil.example",
+            "/\r/evil.example",
+            " //evil.example",
+            " /odoo/action-1",
+            "/odoo/action-1\n",
+            "/\\evil.example",
+            "\\\\evil.example",
+            "/odoo/action 1",
+            "/odoo/\x00action-1",
+            "/odoo/\x7faction-1",
+            "javascript:alert(1)",
+            "",
+        ):
+            self.assertNotIn("url", self.Remark._what_was_sent({"url": elsewhere}), repr(elsewhere))
+        for inside in (
+            "/",
+            "/odoo/action-base.action_partner_form/7",
+            "/odoo/contacts/7?debug=1&view_type=form",
+            "/web#action=12&model=res.partner&view_type=list",
+            "/odoo/action-12/new?name=A%20B%2Fc",
+            "/odoo/r\u00e9glages",
+        ):
+            self.assertEqual(self.Remark._what_was_sent({"url": inside}).get("url"), inside)
+        inside = "/odoo/contacts/7?debug=1&view_type=form#top"
+        self.assertEqual(self.make(self.worker, url=inside).url, inside)
         self.assertEqual(self.make(self.worker).record_type, "res.partner")
 
     def test_what_is_around_is_kept(self):
@@ -150,6 +182,14 @@ class TestScreenRemark(TransactionCase):
         self.assertNotIn("at_x", self.make(self.worker)._spot())
         with self.assertRaises(UserError):
             self.make(self.worker, url=False).with_user(self.reader).action_go()
+        # a row written before an address was checked this way: "Go there" does not follow it
+        old = self.make(self.worker)
+        old.sudo().write({"url": "/\t/evil.example/x"})
+        self.assertFalse(old._spot()["url"])
+        mine = {r["id"]: r for r in self.Remark.with_user(self.worker).mine()}
+        self.assertFalse(mine[old.id]["url"])
+        with self.assertRaises(UserError):
+            old.with_user(self.reader).action_go()
 
     def test_a_thing_without_a_name_is_placed_by_what_is_around_it(self):
         bare = {"screen": "suite.action_workshop", "record_type": False, "view": "client", "element": "button"}

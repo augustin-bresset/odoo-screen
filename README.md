@@ -8,7 +8,8 @@ and which screens they use.
 | `screen_remark` | People point at what troubles them on a screen (a field, a button, a column, an area) and say it; a role reads the remarks, each with the place it points at, and answers |
 | `screen_use` | Counts which windows are used and which gesture follows which, by profile and by day, never by person |
 
-Each module depends on `web` only and is installed on its own. Neither
+`screen_use` depends on `web` only, `screen_remark` on `web` and `bus`;
+each is installed on its own. Neither
 changes anything of Odoo: turned off, it is not there. Each has its own
 README.
 

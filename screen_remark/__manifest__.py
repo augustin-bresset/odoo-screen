@@ -19,11 +19,11 @@ the line of a table pointed at. Those who answer make their own list of
 types of remarks. The module changes nothing of
 Odoo: turned off, it is not there.
 """,
-    "version": "20.0.1.7.1",
+    "version": "20.0.1.7.2",
     "category": "Productivity",
     "license": "LGPL-3",
     "author": "augustin-bresset",
-    "depends": ["web"],
+    "depends": ["web", "bus"],
     "data": [
         "security/screen_remark_security.xml",
         "security/ir.access.csv",

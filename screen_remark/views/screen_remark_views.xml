@@ -15,7 +15,7 @@
                 <field name="screen_context" optional="show"/>
                 <field name="screen_values" optional="hide"/>
                 <field name="text"/>
-                <field name="author_id" widget="many2one_avatar_user"/>
+                <field name="author_id" widget="many2one_avatar"/>
                 <field name="blocking" widget="boolean"/>
                 <field name="stops" sum="Stop their author" optional="hide"/>
                 <field name="kind"/>
@@ -48,7 +48,7 @@
                             <field name="kind"/>
                         </group>
                         <group string="By">
-                            <field name="author_id" widget="many2one_avatar_user"/>
+                            <field name="author_id" widget="many2one_avatar"/>
                             <field name="time"/>
                             <field name="roles"/>
                         </group>
@@ -108,7 +108,7 @@
                         <field name="time" class="text-muted small"/>
                         <field name="text"/>
                         <footer>
-                            <field name="author_id" widget="many2one_avatar_user"/>
+                            <field name="author_id" widget="many2one_avatar"/>
                             <span t-if="record.blocking.raw_value" class="badge text-bg-danger ms-auto">Stops them</span>
                         </footer>
                     </t>

@@ -73,6 +73,10 @@ VIEWS = {
 # width and of its height
 AT = ("at_x", "at_y", "to_x", "to_y")
 COVERS = re.compile(r"^[A-Za-z0-9_.,:-]{1,1000}$")  # the names of what an area holds
+# an address inside Odoo: a path, with no second slash or backslash after the first (a browser reads
+# both as another site), and no space or control character (a browser drops a tab or a line break:
+# "/\t/site" becomes "//site")
+ADDRESS = re.compile(r"/(?![/\\])[^\\\x00-\x20\x7f]*")
 # what a screen declares to be shown again: ids, flags and names, never what is typed or read on it
 STATE_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
 MAX_STATE = 1000
@@ -119,6 +123,11 @@ def place_of(values):
     thing = [values["field"]] if values["field"] else [values["within"], label]
     parts = [values["record_type"] or values["screen"], values["view"], *thing]
     return " / ".join(p for p in parts if p)
+
+
+def address_of(value):
+    """The address of a screen when it is inside Odoo; None for anything else."""
+    return value if isinstance(value, str) and ADDRESS.fullmatch(value) else None
 
 
 def state_of(value):
@@ -308,12 +317,7 @@ class ScreenRemark(models.Model):
                     kept[key] = value
             elif key == "url":
                 # an address inside Odoo only: "Go there" must never lead elsewhere
-                if (
-                    isinstance(value, str)
-                    and value.startswith("/")
-                    and not value.startswith("//")
-                    and "\\" not in value
-                ):
+                if address_of(value):
                     kept[key] = value[: CUT[key]]
             elif isinstance(value, str):
                 text = value.strip() if key == "text" else " ".join(value.split())
@@ -479,7 +483,9 @@ class ScreenRemark(models.Model):
     def _spot(self):
         """What the page needs to show where the remark points: the address, and the thing by its names."""
         self.ensure_one()
-        spot = {m: self[m] or False for m in ("url", "element", "field", "label", "within", "within_label", "dialog")}
+        spot = {m: self[m] or False for m in ("element", "field", "label", "within", "within_label", "dialog")}
+        # checked again: a row written before the rule of an address changed may hold one that leads elsewhere
+        spot["url"] = address_of(self.url) or False
         if self.screen_state:
             spot.update(screen_state=json.loads(self.screen_state), screen_context=self.screen_context or False)
         # an empty fraction reads 0: both at 0 is a remark made before the click was kept
@@ -492,7 +498,7 @@ class ScreenRemark(models.Model):
     def action_go(self):
         """Open the screen the remark was made on, the thing pointed at shown on it."""
         self.ensure_one()
-        if not self.url:
+        if not address_of(self.url):
             raise UserError(_("This remark does not say the address of its screen."))
         return {"type": "ir.actions.client", "tag": "screen_remark.go", "params": self._spot()}
 
@@ -519,7 +525,7 @@ class ScreenRemark(models.Model):
                 "to_y": r.to_y,
                 "screen": r.screen,
                 "record": r.record or False,
-                "url": r.url,
+                "url": address_of(r.url) or False,
                 "spot": r._spot(),
                 "text": r.text,
                 "blocking": r.blocking,
